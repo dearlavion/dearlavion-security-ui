@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
-import { fullName, PermissionBadge, StatusBadge } from '../components/Badges';
+import { fullName, PermissionChips, RoleBadge, StatusBadge } from '../components/Badges';
 import { EmptyState } from '../components/EmptyState';
 import { clampPage, Pagination } from '../components/Pagination';
 import { UserActions } from '../components/UserActions';
@@ -88,7 +88,9 @@ export function ProjectDetail() {
                 <tr>
                   <th>Name</th>
                   <th>Email</th>
-                  {tab === 'ADMIN' && <><th>Status</th><th>Permission</th></>}
+                  {tab === 'ADMIN' && <th>Status</th>}
+                  <th>Role</th>
+                  <th>Permissions</th>
                   <th>Account</th>
                   <th />
                 </tr>
@@ -98,12 +100,9 @@ export function ProjectDetail() {
                   <tr key={u.username}>
                     <td className="stack-title"><strong>{fullName(u)}</strong><div className="muted">@{u.username}</div></td>
                     <td data-label="Email">{u.email}</td>
-                    {tab === 'ADMIN' && (
-                      <>
-                        <td data-label="Status"><StatusBadge status={u.status} /></td>
-                        <td data-label="Permission"><PermissionBadge user={u} /></td>
-                      </>
-                    )}
+                    {tab === 'ADMIN' && <td data-label="Status"><StatusBadge status={u.status} /></td>}
+                    <td data-label="Role"><RoleBadge user={u} /></td>
+                    <td data-label="Permissions"><PermissionChips keys={u.permissions} /></td>
                     <td data-label="Account">{u.active ? <span className="badge badge-green">Active</span> : <span className="badge">Deactivated</span>}</td>
                     <td><UserActions customer={customer} user={u} /></td>
                   </tr>

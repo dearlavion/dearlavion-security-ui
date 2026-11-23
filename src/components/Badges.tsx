@@ -1,4 +1,4 @@
-import type { ApprovalStatus, ManagedUser, Permission } from '../lib/types';
+import type { ApprovalStatus, ManagedUser } from '../lib/types';
 
 const STATUS: Record<ApprovalStatus, { label: string; cls: string }> = {
   PENDING: { label: 'Pending', cls: 'badge-marigold' },
@@ -6,23 +6,26 @@ const STATUS: Record<ApprovalStatus, { label: string; cls: string }> = {
   REJECTED: { label: 'Rejected', cls: 'badge-pink' },
 };
 
-export const PERMISSIONS: { id: Permission; label: string; hint: string }[] = [
-  { id: 'READ', label: 'Read', hint: 'Can view data in the project, but not change it.' },
-  { id: 'MODIFY', label: 'Modify', hint: 'Can change data in the project, but not view it.' },
-  { id: 'BOTH', label: 'Read & modify', hint: 'Full access to the project’s data.' },
-];
-
 export function StatusBadge({ status }: { status: ApprovalStatus }) {
   const s = STATUS[status];
   return <span className={`badge ${s.cls}`}>{s.label}</span>;
 }
 
-/** Permission only means something for an approved admin. */
-export function PermissionBadge({ user }: { user: ManagedUser }) {
-  if (user.status !== 'APPROVED') return <span className="muted">—</span>;
-  if (user.permission === 'NONE') return <span className="badge badge-pink">No access</span>;
-  const p = PERMISSIONS.find((x) => x.id === user.permission);
-  return <span className="badge badge-lavender">{p?.label ?? user.permission}</span>;
+/** The role a user holds. Accounts that predate roles have none and keep their old access. */
+export function RoleBadge({ user }: { user: ManagedUser }) {
+  if (!user.roleName) return <span className="muted">No role</span>;
+  return <span className="badge badge-lavender">{user.roleName}</span>;
+}
+
+/** A few permission keys, then "+n". */
+export function PermissionChips({ keys, max = 3 }: { keys: string[]; max?: number }) {
+  if (keys.length === 0) return <span className="muted">No permissions</span>;
+  return (
+    <span className="row" style={{ gap: 4 }}>
+      {keys.slice(0, max).map((k) => <span key={k} className="badge">{k}</span>)}
+      {keys.length > max && <span className="muted">+{keys.length - max}</span>}
+    </span>
+  );
 }
 
 export const fullName = (u: ManagedUser) => [u.firstname, u.lastname].filter(Boolean).join(' ') || u.username;

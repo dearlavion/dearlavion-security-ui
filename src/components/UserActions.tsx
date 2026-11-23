@@ -3,25 +3,25 @@ import { useDecide, useSetActive } from '../lib/queries';
 import type { ManagedUser } from '../lib/types';
 import { fullName } from './Badges';
 import { ConfirmOverlay } from './ConfirmOverlay';
-import { PermissionOverlay } from './PermissionOverlay';
+import { RoleOverlay } from './RoleOverlay';
 
-type Open = 'permission' | 'reject' | 'deactivate' | null;
+type Open = 'role' | 'reject' | 'deactivate' | null;
 
-/** Row actions: admins are approved/rejected and given a permission; anyone can be deactivated or restored. */
+/** Row actions: admin requests are approved (by giving a role) or rejected; anyone can change role, be deactivated or restored. */
 export function UserActions({ customer, user }: { customer: string; user: ManagedUser }) {
   const [open, setOpen] = useState<Open>(null);
   const decide = useDecide('Admin rejected');
   const setActive = useSetActive();
   const isAdmin = user.activeProfile === 'ADMIN' || user.activeProfile === 'STAFF';
+  const waiting = isAdmin && user.status !== 'APPROVED';
   const close = () => setOpen(null);
 
   return (
     <div className="row" style={{ gap: 6, flexWrap: 'nowrap' }}>
-      {isAdmin && user.status !== 'APPROVED' && (
-        <button type="button" className="btn btn-primary btn-sm" onClick={() => setOpen('permission')}>Approve</button>
-      )}
-      {isAdmin && user.status === 'APPROVED' && (
-        <button type="button" className="btn btn-soft btn-sm" onClick={() => setOpen('permission')}>Permission</button>
+      {waiting ? (
+        <button type="button" className="btn btn-primary btn-sm" onClick={() => setOpen('role')}>Approve</button>
+      ) : (
+        <button type="button" className="btn btn-soft btn-sm" onClick={() => setOpen('role')}>Change role</button>
       )}
       {isAdmin && user.status !== 'REJECTED' && (
         <button type="button" className="btn btn-danger btn-sm" onClick={() => setOpen('reject')}>Reject</button>
@@ -32,7 +32,7 @@ export function UserActions({ customer, user }: { customer: string; user: Manage
         <button type="button" className="btn btn-soft btn-sm" onClick={() => setActive.mutate({ customer, username: user.username, active: true })}>Restore</button>
       )}
 
-      {open === 'permission' && <PermissionOverlay customer={customer} user={user} onClose={close} />}
+      {open === 'role' && <RoleOverlay customer={customer} user={user} onClose={close} />}
       {open === 'reject' && (
         <ConfirmOverlay
           title="Reject admin?"

@@ -11,7 +11,8 @@ import { CreateUser } from './pages/CreateUser';
 import { CreateRole } from './pages/CreateRole';
 import { Login } from './pages/Login';
 import { ProjectDetail } from './pages/ProjectDetail';
-import { PermissionManagement } from './pages/PermissionManagement';
+import { CreatePermission } from './pages/CreatePermission';
+import { Permissions } from './pages/Permissions';
 import { Projects } from './pages/Projects';
 import { Roles } from './pages/Roles';
 import { Users } from './pages/Users';
@@ -55,7 +56,8 @@ export const router = createBrowserRouter([
           { path: '/users/new', element: <CreateUser /> },
           { path: '/roles', element: <Roles /> },
           { path: '/roles/new', element: <CreateRole /> },
-          { path: '/permissions', element: <PermissionManagement /> },
+          { path: '/permissions', element: <Permissions /> },
+          { path: '/permissions/new', element: <CreatePermission /> },
           { path: '/audit', element: <Audit /> },
         ],
       },

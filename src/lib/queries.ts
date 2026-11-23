@@ -1,7 +1,14 @@
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from './api';
 import { toast } from '../components/toastStore';
-import type { ApprovalStatus, AuditEntry, ManagedUser, PendingAdmin, Permission, PermissionRole, ProjectRolePage, ProjectSummary, ProjectUserPage, Role, UserPage } from './types';
+import type {
+  ApprovalStatus, AuditEntry, ManagedUser, PendingAdmin, PermissionItem, ProjectSummary, ProjectUserPage, RoleItem,
+  ScopedPermissionPage, ScopedRolePage, UserPage,
+} from './types';
+
+/** The scope of a role or permission: `''` is the defaults every project shares, otherwise a project. */
+export type Scope = string;
+const base = (scope: Scope, kind: 'roles' | 'permissions') => (scope ? `/projects/${encodeURIComponent(scope)}/${kind}` : `/defaults/${kind}`);
 
 export const useProjects = () => useQuery({ queryKey: ['projects'], queryFn: () => api<ProjectSummary[]>('/projects') });
 
@@ -52,13 +59,43 @@ export function useUsers(f: AllUsersFilter) {
   });
 }
 
-/** Anything that changes who is approved or active makes every list and count stale. */
-function useRefreshAfter<T, R = unknown>(mutationFn: (v: T) => Promise<R>, done: string) {
+/** What a list of roles or permissions shows: `''` everything, `'*'` only the defaults, a project = the defaults plus its own. */
+export interface CatalogFilter {
+  customer: string;
+  q: string;
+  /** 1-based, like the Pagination component. */
+  page: number;
+  size: number;
+}
+
+function catalogParams(f: CatalogFilter) {
+  const params = new URLSearchParams({ page: String(f.page - 1), size: String(f.size) });
+  if (f.customer) params.set('customer', f.customer);
+  if (f.q.trim()) params.set('q', f.q.trim());
+  return params;
+}
+
+export const useRoles = (f: CatalogFilter) =>
+  useQuery({
+    queryKey: ['roles', f],
+    queryFn: () => api<ScopedRolePage>(`/roles?${catalogParams(f)}`),
+    placeholderData: keepPreviousData,
+  });
+
+export const usePermissions = (f: CatalogFilter) =>
+  useQuery({
+    queryKey: ['permissions', f],
+    queryFn: () => api<ScopedPermissionPage>(`/permissions?${catalogParams(f)}`),
+    placeholderData: keepPreviousData,
+  });
+
+/** Roles, permissions, approvals and counts all depend on each other, so any change refreshes them all. */
+function useMutate<T, R = unknown>(mutationFn: (v: T) => Promise<R>, done: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn,
     onSuccess: async () => {
-      await Promise.all(['projects', 'users', 'approvals', 'audit'].map((key) => qc.invalidateQueries({ queryKey: [key] })));
+      await Promise.all(['projects', 'users', 'approvals', 'roles', 'permissions', 'audit'].map((key) => qc.invalidateQueries({ queryKey: [key] })));
       toast.success(done);
     },
     onError: (err: Error) => toast.error(err.message),
@@ -69,20 +106,30 @@ interface Decision {
   customer: string;
   username: string;
   status: ApprovalStatus;
-  permission?: Permission;
+  /** Needed to approve: giving the role is the approval. */
+  roleId?: string;
 }
 
 export const useDecide = (done = 'Saved') =>
-  useRefreshAfter<Decision>(
+  useMutate<Decision>(
     (d) => api<ManagedUser>(`/projects/${encodeURIComponent(d.customer)}/users/${encodeURIComponent(d.username)}/approval`, {
       method: 'PATCH',
-      json: { status: d.status, permission: d.permission },
+      json: { status: d.status, roleId: d.roleId },
     }),
     done,
   );
 
+export const useAssignRole = () =>
+  useMutate<{ customer: string; username: string; roleId: string }>(
+    (v) => api<ManagedUser>(`/projects/${encodeURIComponent(v.customer)}/users/${encodeURIComponent(v.username)}/role`, {
+      method: 'PATCH',
+      json: { roleId: v.roleId },
+    }),
+    'Role updated',
+  );
+
 export const useSetActive = () =>
-  useRefreshAfter<{ customer: string; username: string; active: boolean }>(
+  useMutate<{ customer: string; username: string; active: boolean }>(
     (v) => api<ManagedUser>(`/projects/${encodeURIComponent(v.customer)}/users/${encodeURIComponent(v.username)}/active`, {
       method: 'PATCH',
       json: { active: v.active },
@@ -96,68 +143,61 @@ export interface NewUser {
   email: string;
   password: string;
   firstname: string;
-  role: Extract<Role, 'ADMIN' | 'USER'>;
-  /** Only used for admins, who are approved on creation. */
-  permission: Permission;
+  roleId: string;
 }
 
 export const useCreateUser = () =>
-  useRefreshAfter<NewUser, ManagedUser>(
-    ({ customer, ...body }) => api<ManagedUser>(`/projects/${encodeURIComponent(customer)}/users`, {
-      method: 'POST',
-      json: { ...body, permission: body.role === 'ADMIN' ? body.permission : undefined },
-    }),
+  useMutate<NewUser, ManagedUser>(
+    ({ customer, ...body }) => api<ManagedUser>(`/projects/${encodeURIComponent(customer)}/users`, { method: 'POST', json: body }),
     'User created',
   );
 
-export interface RolesFilter {
-  /** Empty means every project. */
-  customer: string;
-  q: string;
-  /** 1-based, like the Pagination component. */
-  page: number;
-  size: number;
-}
+/** Switching a project changes its row and the audit log. */
+export const useSetProjectEnabled = () =>
+  useMutate<{ customer: string; enabled: boolean }, ProjectSummary>(
+    (v) => api<ProjectSummary>(`/projects/${encodeURIComponent(v.customer)}/enabled`, { method: 'PATCH', json: { enabled: v.enabled } }),
+    'Saved',
+  );
 
-export function useRoles(f: RolesFilter) {
-  const params = new URLSearchParams({ page: String(f.page - 1), size: String(f.size) });
-  if (f.customer) params.set('customer', f.customer);
-  if (f.q.trim()) params.set('q', f.q.trim());
-  return useQuery({
-    queryKey: ['roles', f],
-    queryFn: () => api<ProjectRolePage>(`/roles?${params}`),
-    placeholderData: keepPreviousData,
-  });
-}
-
-export interface NewRole {
-  customer: string;
+/** A role is a name, a description and the permissions it links; its account type follows from them on the server. */
+export interface RoleInput {
   name: string;
   description: string;
-  permission: Permission;
-}
-
-/** Role changes only touch role lists and the audit log, not the user lists. */
-function useRoleMutation<T, R = unknown>(mutationFn: (v: T) => Promise<R>, done: string) {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn,
-    onSuccess: async () => {
-      await Promise.all(['roles', 'audit'].map((key) => qc.invalidateQueries({ queryKey: [key] })));
-      toast.success(done);
-    },
-    onError: (err: Error) => toast.error(err.message),
-  });
+  permissionKeys: string[];
 }
 
 export const useCreateRole = () =>
-  useRoleMutation<NewRole, PermissionRole>(
-    ({ customer, ...body }) => api<PermissionRole>(`/projects/${encodeURIComponent(customer)}/roles`, { method: 'POST', json: body }),
+  useMutate<RoleInput & { scope: Scope }, RoleItem>(
+    ({ scope, ...body }) => api<RoleItem>(base(scope, 'roles'), { method: 'POST', json: body }),
     'Role created',
   );
 
+export const useUpdateRole = () =>
+  useMutate<Partial<RoleInput> & { scope: Scope; id: string }, RoleItem>(
+    ({ scope, id, ...body }) => api<RoleItem>(`${base(scope, 'roles')}/${encodeURIComponent(id)}`, { method: 'PATCH', json: body }),
+    'Role updated',
+  );
+
 export const useDeleteRole = () =>
-  useRoleMutation<{ customer: string; id: string }>(
-    (v) => api(`/projects/${encodeURIComponent(v.customer)}/roles/${encodeURIComponent(v.id)}`, { method: 'DELETE' }),
+  useMutate<{ scope: Scope; id: string }>(
+    (v) => api(`${base(v.scope, 'roles')}/${encodeURIComponent(v.id)}`, { method: 'DELETE' }),
     'Role deleted',
+  );
+
+export const useCreatePermission = () =>
+  useMutate<{ scope: Scope; key: string; description: string }, PermissionItem>(
+    ({ scope, ...body }) => api<PermissionItem>(base(scope, 'permissions'), { method: 'POST', json: body }),
+    'Permission created',
+  );
+
+export const useDeletePermission = () =>
+  useMutate<{ scope: Scope; id: string }>(
+    (v) => api(`${base(v.scope, 'permissions')}/${encodeURIComponent(v.id)}`, { method: 'DELETE' }),
+    'Permission deleted',
+  );
+
+export const useUpdatePermission = () =>
+  useMutate<{ scope: Scope; id: string; key: string; description: string }, PermissionItem>(
+    ({ scope, id, ...body }) => api<PermissionItem>(`${base(scope, 'permissions')}/${encodeURIComponent(id)}`, { method: 'PATCH', json: body }),
+    'Permission updated',
   );

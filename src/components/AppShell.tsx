@@ -20,6 +20,7 @@ export function AppShell() {
   const inGroup = (base: string) => pathname === base || pathname.startsWith(`${base}/`);
   const inUsers = inGroup('/users');
   const inRoles = inGroup('/roles');
+  const inPermissions = inGroup('/permissions');
 
   return (
     <div className={styles.shell}>
@@ -45,7 +46,7 @@ export function AppShell() {
             </NavLink>
             <NavGroup base="/users" label="Users" icon="👥" open={inUsers} link={link} sublink={sublink} />
             <NavGroup base="/roles" label="Role" icon="🏷️" open={inRoles} link={link} sublink={sublink} />
-            <NavLink to="/permissions" className={link}><span className={styles.icon}>🔑</span>Permission management</NavLink>
+            <NavGroup base="/permissions" label="Permissions" icon="🔑" open={inPermissions} link={link} sublink={sublink} />
             <NavLink to="/audit" className={link}><span className={styles.icon}>📜</span>Audit log</NavLink>
             <div className={styles.mobileOnly}>
               <div className={styles.divider} />

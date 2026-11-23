@@ -1,35 +1,35 @@
 import { useState, type FormEvent } from 'react';
 import { Link } from 'react-router';
-import { PermissionPicker } from '../components/PermissionPicker';
-import { ApiError } from '../lib/errors';
-import { useCreateRole, useProjects } from '../lib/queries';
-import type { Permission } from '../lib/types';
+import { PermissionChecklist } from '../components/PermissionChecklist';
+import { useCreateRole, usePermissions, useProjects } from '../lib/queries';
 
-/** A role is a named Read/Modify preset for one project, handy when approving or creating admins. */
+/** A role (Admin, Simple User, Guest...) links permissions. Make it a default and every project can assign it without setting it up. */
 export function CreateRole() {
   const { data: projects } = useProjects();
   const create = useCreateRole();
-  const [chosen, setChosen] = useState('');
-  const customer = chosen || projects?.[0]?.customer || '';
+  const [scope, setScope] = useState('');
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
-  const [permission, setPermission] = useState<Permission>('READ');
+  const [keys, setKeys] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
-  const [created, setCreated] = useState<{ customer: string; name: string } | null>(null);
+  const [created, setCreated] = useState<string | null>(null);
+  // A default role can link only default permissions; a project's role those plus the project's own.
+  const { data } = usePermissions({ customer: scope || '*', q: '', page: 1, size: 100 });
+  const options = (data?.items ?? []).map((p) => p.permission);
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
     setError(null);
     setCreated(null);
-    if (!customer) return setError('Choose a project');
     if (name.trim().length < 2) return setError('Give the role a name of at least 2 characters');
-    create.mutate({ customer, name, description, permission }, {
+    create.mutate({ scope, name, description, permissionKeys: keys }, {
       onSuccess: (role) => {
-        setCreated({ customer, name: role.name });
+        setCreated(role.name);
         setName('');
         setDescription('');
+        setKeys([]);
       },
-      onError: (err) => setError(err instanceof ApiError ? err.message : 'Could not create the role'),
+      onError: (err) => setError(err.message),
     });
   };
 
@@ -39,34 +39,38 @@ export function CreateRole() {
         <div>
           <p className="eyebrow">Roles</p>
           <h1>Create role</h1>
-          <p className="page-sub">A named set of access for one project. Pick it when approving or creating an admin to fill in their permission.</p>
+          <p className="page-sub">A role links permissions. Users hold a role, so editing it later changes everyone who has it.</p>
         </div>
       </div>
 
-      <form className="card" style={{ maxWidth: 560 }} onSubmit={submit}>
+      <form className="card" style={{ maxWidth: 600 }} onSubmit={submit}>
         <div className="form-field">
-          <label htmlFor="project">Project</label>
-          <select id="project" value={customer} onChange={(e) => setChosen(e.target.value)}>
-            {projects?.map((p) => <option key={p.customer} value={p.customer}>{p.customer}</option>)}
+          <label htmlFor="scope">Applies to</label>
+          <select id="scope" value={scope} onChange={(e) => { setScope(e.target.value); setKeys([]); }}>
+            <option value="">All projects (default)</option>
+            {projects?.map((p) => <option key={p.customer} value={p.customer}>{p.customer} only</option>)}
           </select>
         </div>
         <div className="form-field">
           <label htmlFor="name">Name</label>
-          <input id="name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={60} placeholder="e.g. Content editor" autoComplete="off" />
+          <input id="name" value={name} onChange={(e) => setName(e.target.value)} required maxLength={60} placeholder="e.g. Admin, Simple User, Guest" autoComplete="off" />
         </div>
         <div className="form-field">
           <label htmlFor="description">Description <span className="muted">(optional)</span></label>
           <input id="description" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={200} autoComplete="off" />
         </div>
         <div className="form-field">
-          <label>Access</label>
-          <PermissionPicker value={permission} onChange={setPermission} />
+          <label>Permissions</label>
+          {data ? <PermissionChecklist options={options} value={keys} onChange={setKeys} /> : <p className="muted">Loading…</p>}
+          <span className="hint">
+            A role that links read, create, update or delete opens a project's admin area to its holders. Not seeing a permission? <Link to="/permissions">Create it</Link> first.
+          </span>
         </div>
 
         {error && <p className="form-error">{error}</p>}
         {created && (
           <p className="form-error" style={{ background: 'var(--tint-green)', color: '#4f7a3f' }}>
-            Created “{created.name}” in {created.customer}. <Link to="/roles">View roles</Link>
+            Created “{created}”. <Link to="/roles">View roles</Link>
           </p>
         )}
         <button type="submit" className="btn btn-primary btn-block" disabled={create.isPending}>

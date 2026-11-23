@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { fullName, PermissionBadge, StatusBadge } from '../components/Badges';
+import { fullName, PermissionChips, RoleBadge, StatusBadge } from '../components/Badges';
 import { EmptyState } from '../components/EmptyState';
 import { clampPage, Pagination } from '../components/Pagination';
 import { UserActions } from '../components/UserActions';
@@ -70,7 +70,7 @@ export function Users() {
           <div className="table-wrap">
             <table className="table table-stack">
               <thead>
-                <tr><th>Name</th><th>Project</th><th>Email</th><th>Role</th><th>Access</th><th>Account</th><th /></tr>
+                <tr><th>Name</th><th>Project</th><th>Email</th><th>Role</th><th>Permissions</th><th>Account</th><th /></tr>
               </thead>
               <tbody>
                 {data.items.map(({ customer: project, user: u }) => {
@@ -80,11 +80,12 @@ export function Users() {
                       <td className="stack-title"><strong>{fullName(u)}</strong><div className="muted">@{u.username}</div></td>
                       <td data-label="Project"><Link to={`/projects/${encodeURIComponent(project)}`}><span className="badge badge-lavender">{project}</span></Link></td>
                       <td data-label="Email">{u.email}</td>
-                      <td data-label="Role">{isAdmin ? 'Admin' : 'User'}</td>
-                      <td data-label="Access">
-                        {isAdmin ? <><StatusBadge status={u.status} /> <PermissionBadge user={u} /></> : <span className="muted">—</span>}
+                      <td data-label="Role"><RoleBadge user={u} /></td>
+                      <td data-label="Permissions"><PermissionChips keys={u.permissions} /></td>
+                      <td data-label="Account">
+                        {u.active ? <span className="badge badge-green">Active</span> : <span className="badge">Deactivated</span>}
+                        {isAdmin && u.status !== 'APPROVED' && <> <StatusBadge status={u.status} /></>}
                       </td>
-                      <td data-label="Account">{u.active ? <span className="badge badge-green">Active</span> : <span className="badge">Deactivated</span>}</td>
                       <td><UserActions customer={project} user={u} /></td>
                     </tr>
                   );

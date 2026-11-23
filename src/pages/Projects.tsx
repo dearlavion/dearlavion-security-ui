@@ -1,8 +1,11 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router';
+import { ConfirmOverlay } from '../components/ConfirmOverlay';
 import { EmptyState } from '../components/EmptyState';
 import { clampPage, Pagination } from '../components/Pagination';
-import { useProjects } from '../lib/queries';
+import { Switch } from '../components/Switch';
+import { useProjects, useSetProjectEnabled } from '../lib/queries';
+import type { ProjectSummary } from '../lib/types';
 
 /**
  * The project list comes back whole (projects are the auth service's CUSTOMERS setting, so there are few), which is why
@@ -14,6 +17,8 @@ export function Projects() {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
+  const [disabling, setDisabling] = useState<ProjectSummary | null>(null);
+  const setEnabled = useSetProjectEnabled();
 
   const matches = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -55,6 +60,7 @@ export function Projects() {
                   <th>Admins</th>
                   <th>Users</th>
                   <th>Waiting for approval</th>
+                  <th>Authentication</th>
                 </tr>
               </thead>
               <tbody>
@@ -71,6 +77,18 @@ export function Projects() {
                     <td data-label="Waiting for approval">
                       {p.pending > 0 ? <span className="badge badge-marigold">{p.pending} pending</span> : <span className="muted">—</span>}
                     </td>
+                    {/* A switch is not a link to the project, so it must not trigger the row click. */}
+                    <td data-label="Authentication" onClick={(e) => e.stopPropagation()}>
+                      <div className="row" style={{ gap: 10, flexWrap: 'nowrap' }}>
+                        <Switch
+                          label={`Authentication for ${p.customer}`}
+                          checked={p.enabled}
+                          disabled={setEnabled.isPending}
+                          onChange={(on) => (on ? setEnabled.mutate({ customer: p.customer, enabled: true }) : setDisabling(p))}
+                        />
+                        <span className={p.enabled ? 'muted' : 'badge badge-pink'}>{p.enabled ? 'Enabled' : 'Disabled'}</span>
+                      </div>
+                    </td>
                   </tr>
                 ))}
               </tbody>
@@ -79,6 +97,17 @@ export function Projects() {
           <Pagination page={page} pageSize={size} total={matches.length} noun="projects"
             onPage={setPage} onPageSize={(s) => { setSize(s); setPage(1); }} />
         </>
+      )}
+
+      {disabling && (
+        <ConfirmOverlay
+          title={`Disable ${disabling.customer}?`}
+          message="Nobody in this project can sign in, sign up or refresh a session, and its admin routes stop working, until you enable it again. People who are already signed in lose access once their current token expires."
+          confirmLabel="Disable"
+          busy={setEnabled.isPending}
+          onClose={() => setDisabling(null)}
+          onConfirm={() => setEnabled.mutate({ customer: disabling.customer, enabled: false }, { onSuccess: () => setDisabling(null) })}
+        />
       )}
     </>
   );

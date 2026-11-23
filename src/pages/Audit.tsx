@@ -8,6 +8,13 @@ const ACTIONS: Record<string, string> = {
   DEACTIVATE: 'Deactivated',
   ROLE_CREATE: 'Role created',
   ROLE_DELETE: 'Role deleted',
+  ROLE_UPDATE: 'Role edited',
+  ROLE_ASSIGN: 'Role assigned',
+  PERMISSION_CREATE: 'Permission created',
+  PERMISSION_UPDATE: 'Permission edited',
+  PERMISSION_DELETE: 'Permission deleted',
+  PROJECT_ENABLE: 'Project enabled',
+  PROJECT_DISABLE: 'Project disabled',
 };
 
 export function Audit() {
