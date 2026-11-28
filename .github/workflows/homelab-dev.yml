@@ -66,5 +66,5 @@ jobs:
           gh workflow run homelab-frontend.yml \
             -R dearlavion/dearlavion-homelab \
             --ref dev \
-            -f app=auth-ui
-          echo "Triggered homelab-frontend (auth-ui) for ${{ github.sha }}."
+            -f app=security-ui
+          echo "Triggered homelab-frontend (security-ui) for ${{ github.sha }}."
