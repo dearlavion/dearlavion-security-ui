@@ -9,7 +9,9 @@ import { Audit } from './pages/Audit';
 import { Denied } from './pages/Denied';
 import { CreateUser } from './pages/CreateUser';
 import { CreateRole } from './pages/CreateRole';
+import { ForgotPassword } from './pages/ForgotPassword';
 import { Login } from './pages/Login';
+import { ResetPassword } from './pages/ResetPassword';
 import { ProjectDetail } from './pages/ProjectDetail';
 import { CreatePermission } from './pages/CreatePermission';
 import { Permissions } from './pages/Permissions';
@@ -46,6 +48,8 @@ export const router = createBrowserRouter([
     element: <Root />,
     children: [
       { path: '/login', element: <Login /> },
+      { path: '/forgot-password', element: <ForgotPassword /> },
+      { path: '/reset-password', element: <ResetPassword /> },
       {
         element: <RequireSuperadmin />,
         children: [

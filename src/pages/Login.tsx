@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { useLocation, useNavigate } from 'react-router';
+import { Link, useLocation, useNavigate } from 'react-router';
 import { Overlay } from '../components/Overlay';
 import { login as loginRequest } from '../lib/authApi';
 import { ApiError } from '../lib/errors';
@@ -45,6 +45,7 @@ export function Login() {
         <button type="submit" className="btn btn-primary btn-block" disabled={busy}>
           {busy ? 'Logging in…' : 'Log in'}
         </button>
+        <p style={{ marginTop: 16 }}><Link to="/forgot-password">Forgot password?</Link></p>
       </form>
     </Overlay>
   );

@@ -85,6 +85,18 @@ export async function login(loginName: string, password: string): Promise<AuthRe
   return toAuthResponse((await res.json()) as SessionBody);
 }
 
+/** Asks for a reset email. The answer is the same whether or not the account exists. */
+export async function forgotPassword(email: string): Promise<void> {
+  const res = await authFetch('/forgot-password', { method: 'POST', json: { email: email.trim() } });
+  if (!res.ok) throw await toError(res);
+}
+
+/** Sets a new password with the single-use token from the emailed link. */
+export async function resetPassword(token: string, newPassword: string): Promise<void> {
+  const res = await authFetch('/reset-password', { method: 'POST', json: { token, newPassword } });
+  if (!res.ok) throw await toError(res);
+}
+
 export async function logout(): Promise<void> {
   await authFetch('/session/logout', { method: 'POST' }).catch(() => undefined);
   useSession.getState().signOut();
