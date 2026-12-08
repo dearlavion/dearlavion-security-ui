@@ -26,10 +26,10 @@ export function EditRoleOverlay({ item, onClose }: { item: ScopedRole; onClose: 
   };
 
   return (
-    <Overlay eyebrow={item.customer ?? 'All projects'} title="Edit role" onClose={onClose} align="left">
+    <Overlay eyebrow={item.customer ?? 'All customers'} title="Edit role" onClose={onClose} align="left">
       {role.userCount > 0 && (
         <p className="form-error" style={{ background: 'var(--tint-marigold)', color: '#a8741a' }}>
-          {role.userCount} {role.userCount === 1 ? 'user holds' : 'users hold'} this role{role.isDefault ? ' across projects' : ''}. Changes apply to them immediately.
+          {role.userCount} {role.userCount === 1 ? 'user holds' : 'users hold'} this role{role.isDefault ? ' across customers' : ''}. Changes apply to them immediately.
         </p>
       )}
       <div className="form-field">

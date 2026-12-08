@@ -39,14 +39,14 @@ export function Roles() {
         <div>
           <p className="eyebrow">Roles</p>
           <h1>Roles</h1>
-          <p className="page-sub">Admin, Simple User, Guest... Each links permissions. Defaults apply to every project.</p>
+          <p className="page-sub">Admin, Simple User, Guest... Each links permissions. Defaults apply to every customer.</p>
         </div>
         <Link to="/roles/new" className="btn btn-primary">Create role</Link>
       </div>
 
       <div className="row" style={{ marginBottom: 16 }}>
-        <select className="input" style={{ maxWidth: 240 }} aria-label="Project" value={customer} onChange={(e) => { setCustomer(e.target.value); setPage(1); }}>
-          <option value="">All projects and defaults</option>
+        <select className="input" style={{ maxWidth: 240 }} aria-label="Customer" value={customer} onChange={(e) => { setCustomer(e.target.value); setPage(1); }}>
+          <option value="">All customers and defaults</option>
           <option value="*">Defaults only</option>
           {projects?.map((p) => <option key={p.customer} value={p.customer}>{p.customer}</option>)}
         </select>
@@ -79,7 +79,7 @@ export function Roles() {
                       <td data-label="Applies to">
                         {item.customer
                           ? <Link to={`/customers/${encodeURIComponent(item.customer)}`}><span className="badge badge-lavender">{item.customer}</span></Link>
-                          : <span className="badge badge-green">All projects</span>}
+                          : <span className="badge badge-green">All customers</span>}
                       </td>
                       <td data-label="Permissions"><PermissionChips keys={role.permissionKeys} /></td>
                       <td data-label="Users">{role.userCount}</td>
@@ -105,7 +105,7 @@ export function Roles() {
           title="Delete role?"
           message={deleting.role.userCount > 0
             ? `“${deleting.role.name}” is held by ${deleting.role.userCount} user(s). Give them another role first, or the delete will be refused.`
-            : `“${deleting.role.name}” is removed${deleting.customer ? ` from ${deleting.customer}` : ' for every project'}.`}
+            : `“${deleting.role.name}” is removed${deleting.customer ? ` from ${deleting.customer}` : ' for every customer'}.`}
           confirmLabel="Delete"
           busy={remove.isPending}
           onClose={() => setDeleting(null)}

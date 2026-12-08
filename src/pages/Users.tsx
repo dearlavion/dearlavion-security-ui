@@ -38,14 +38,14 @@ export function Users() {
         <div>
           <p className="eyebrow">Accounts</p>
           <h1>Users</h1>
-          <p className="page-sub">Admins and users across every project.</p>
+          <p className="page-sub">Admins and users across every customer.</p>
         </div>
         <Link to="/users/new" className="btn btn-primary">Create user</Link>
       </div>
 
       <div className="row" style={{ marginBottom: 16 }}>
-        <select className="input" style={{ maxWidth: 200 }} aria-label="Project" value={customer} onChange={(e) => { setCustomer(e.target.value); reset(); }}>
-          <option value="">All projects</option>
+        <select className="input" style={{ maxWidth: 200 }} aria-label="Customer" value={customer} onChange={(e) => { setCustomer(e.target.value); reset(); }}>
+          <option value="">All customers</option>
           {projects?.map((p) => <option key={p.customer} value={p.customer}>{p.customer}</option>)}
         </select>
         <select className="input" style={{ maxWidth: 200 }} aria-label="Role" value={role} onChange={(e) => { setRole(e.target.value as '' | 'ADMIN' | 'USER'); reset(); }}>
@@ -62,7 +62,7 @@ export function Users() {
       {isPending && <p className="muted">Loading…</p>}
       {data && data.total === 0 && (
         <EmptyState icon="👥" title="No users found">
-          {q || customer || role ? 'Try a different search or filter.' : 'Nobody has signed up to any project yet.'}
+          {q || customer || role ? 'Try a different search or filter.' : 'Nobody has signed up to any customer yet.'}
         </EmptyState>
       )}
       {data && data.total > 0 && (
@@ -70,7 +70,7 @@ export function Users() {
           <div className="table-wrap">
             <table className="table table-stack">
               <thead>
-                <tr><th>Name</th><th>Project</th><th>Email</th><th>Role</th><th>Permissions</th><th>Account</th><th /></tr>
+                <tr><th>Name</th><th>Customer</th><th>Email</th><th>Role</th><th>Permissions</th><th>Account</th><th /></tr>
               </thead>
               <tbody>
                 {data.items.map(({ customer: project, user: u }) => {
@@ -78,7 +78,7 @@ export function Users() {
                   return (
                     <tr key={`${project}/${u.username}`}>
                       <td className="stack-title"><strong>{fullName(u)}</strong><div className="muted">@{u.username}</div></td>
-                      <td data-label="Project"><Link to={`/customers/${encodeURIComponent(project)}`}><span className="badge badge-lavender">{project}</span></Link></td>
+                      <td data-label="Customer"><Link to={`/customers/${encodeURIComponent(project)}`}><span className="badge badge-lavender">{project}</span></Link></td>
                       <td data-label="Email">{u.email}</td>
                       <td data-label="Role"><RoleBadge user={u} /></td>
                       <td data-label="Permissions"><PermissionChips keys={u.permissions} /></td>

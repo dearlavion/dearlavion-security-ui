@@ -38,13 +38,13 @@ export function Permissions() {
         <div>
           <p className="eyebrow">Access</p>
           <h1>Permissions</h1>
-          <p className="page-sub">What a role can link, and the projects that can use each one.</p>
+          <p className="page-sub">What a role can link, and the customers that can use each one.</p>
         </div>
         <button type="button" className="btn btn-primary" onClick={() => setCreating(true)}>Create permission</button>
       </div>
 
       <div className="row" style={{ marginBottom: 16 }}>
-        <select className="input" style={{ maxWidth: 240 }} aria-label="Project" value={project} onChange={(e) => { setProject(e.target.value); setPage(1); }}>
+        <select className="input" style={{ maxWidth: 240 }} aria-label="Customer" value={project} onChange={(e) => { setProject(e.target.value); setPage(1); }}>
           <option value="">All</option>
           {projects?.map((p) => <option key={p.customer} value={p.customer}>{p.customer}</option>)}
         </select>
@@ -62,12 +62,12 @@ export function Permissions() {
         <>
           <div className="table-wrap">
             <table className="table table-stack">
-              <thead><tr><th>Permission Name</th><th>Projects</th><th>Description</th><th /></tr></thead>
+              <thead><tr><th>Permission Name</th><th>Customers</th><th>Description</th><th /></tr></thead>
               <tbody>
                 {data.items.map((p) => (
                   <tr key={p.id}>
                     <td className="stack-title"><strong>{p.id}</strong></td>
-                    <td data-label="Projects">{p.projects.join(', ') || '—'}</td>
+                    <td data-label="Customers">{p.projects.join(', ') || '—'}</td>
                     <td data-label="Description" className="muted">{p.description ?? '—'}</td>
                     <td><button type="button" className="btn btn-soft btn-sm" onClick={() => setEditing(p)}>Edit</button></td>
                   </tr>

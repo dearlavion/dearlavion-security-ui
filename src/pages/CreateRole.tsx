@@ -47,7 +47,7 @@ export function CreateRole() {
         <div className="form-field">
           <label htmlFor="scope">Applies to</label>
           <select id="scope" value={scope} onChange={(e) => { setScope(e.target.value); setKeys([]); }}>
-            <option value="">All projects (default)</option>
+            <option value="">All customers (default)</option>
             {projects?.map((p) => <option key={p.customer} value={p.customer}>{p.customer} only</option>)}
           </select>
         </div>
@@ -63,7 +63,7 @@ export function CreateRole() {
           <label>Permissions</label>
           {data ? <PermissionChecklist options={options} value={keys} onChange={setKeys} /> : <p className="muted">Loading…</p>}
           <span className="hint">
-            A role that links BASIC_READ, BASIC_UPDATE or BASIC_DELETE opens a project's admin area to its holders. Not seeing a permission? <Link to="/permissions">Create it</Link> first.
+            A role that links BASIC_READ, BASIC_UPDATE or BASIC_DELETE opens a customer's admin area to its holders. Not seeing a permission? <Link to="/permissions">Create it</Link> first.
           </span>
         </div>
 

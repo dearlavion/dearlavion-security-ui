@@ -11,7 +11,7 @@ export function CreatePermission() {
         <div>
           <p className="eyebrow">Access</p>
           <h1>Create permission</h1>
-          <p className="page-sub">A permission is a unique name that roles link. Choose the projects that can use it.</p>
+          <p className="page-sub">A permission is a unique name that roles link. Choose the customers that can use it.</p>
         </div>
       </div>
       <div className="card" style={{ maxWidth: 560 }}>

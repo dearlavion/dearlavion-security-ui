@@ -37,7 +37,7 @@ export function PermissionFields({ value, onChange, readOnly = false }: Props) {
           required maxLength={60} placeholder="e.g. ORDERS_READ" autoComplete="off" readOnly={readOnly} />
       </div>
       <div className="form-field">
-        <span className={styles.label} id="perm-projects">Projects</span>
+        <span className={styles.label} id="perm-projects">Customers</span>
         {readOnly ? (
           <input value={value.projects.join(', ') || 'None'} readOnly aria-labelledby="perm-projects" />
         ) : (

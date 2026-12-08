@@ -23,7 +23,7 @@ export function CreateUser() {
     e.preventDefault();
     setError(null);
     setCreated(null);
-    if (!customer) return setError('Choose a project');
+    if (!customer) return setError('Choose a customer');
     if (!roleId) return setError('Choose a role');
     if (!USERNAME.test(form.username.trim())) return setError('Username must be 3-40 letters, numbers, dots, dashes or underscores');
     if (!form.email.includes('@')) return setError('Enter a valid email');
@@ -43,14 +43,14 @@ export function CreateUser() {
         <div>
           <p className="eyebrow">Accounts</p>
           <h1>Create user</h1>
-          <p className="page-sub">Add an account to a project with a role. Their access is whatever the role links, now and after any later change to it.</p>
+          <p className="page-sub">Add an account to a customer with a role. Their access is whatever the role links, now and after any later change to it.</p>
         </div>
       </div>
 
       <form className="card" style={{ maxWidth: 560 }} onSubmit={submit}>
         <div className="form-field">
-          <label htmlFor="project">Project</label>
-          <select id="project" value={customer} onChange={(e) => { setChosen(e.target.value); setRoleId(''); }}>
+          <label htmlFor="customer">Customer</label>
+          <select id="customer" value={customer} onChange={(e) => { setChosen(e.target.value); setRoleId(''); }}>
             {projects?.map((p) => <option key={p.customer} value={p.customer}>{p.customer}</option>)}
           </select>
         </div>
