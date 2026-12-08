@@ -68,27 +68,18 @@ export interface UserPage {
   size: number;
 }
 
-/** A permission, identified by its unique name (the `key`, e.g. orders.read). A default one (`customer` null on its list row) applies to every project. */
+/** A permission. Its id is its name; `projects` is `['ALL']` or the projects whose roles may link it. */
 export interface PermissionItem {
   id: string;
-  /** The permission's name and unique identifier. */
-  key: string;
   description: string | null;
   builtIn: boolean;
-  /** Roles linking it. */
-  roleCount: number;
+  projects: string[];
   createdBy: string;
   createdAt: string;
 }
 
-export interface ScopedPermission {
-  /** Null for a default permission. */
-  customer: string | null;
-  permission: PermissionItem;
-}
-
-export interface ScopedPermissionPage {
-  items: ScopedPermission[];
+export interface PermissionPage {
+  items: PermissionItem[];
   total: number;
   page: number;
   size: number;

@@ -14,10 +14,10 @@ export function PermissionChecklist({ options, value, onChange }: Props) {
   return (
     <div className={styles.options} role="group" aria-label="Permissions">
       {options.map((p) => (
-        <label key={p.id} className={`${styles.option} ${value.includes(p.key) ? styles.selected : ''}`}>
-          <input type="checkbox" checked={value.includes(p.key)} onChange={() => toggle(p.key)} />
+        <label key={p.id} className={`${styles.option} ${value.includes(p.id) ? styles.selected : ''}`}>
+          <input type="checkbox" checked={value.includes(p.id)} onChange={() => toggle(p.id)} />
           <span>
-            <strong>{p.key}</strong>
+            <strong>{p.id}</strong>
             {p.description && <span className="muted">{p.description}</span>}
           </span>
         </label>

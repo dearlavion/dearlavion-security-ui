@@ -3,12 +3,12 @@ import { api } from './api';
 import { toast } from '../components/toastStore';
 import type {
   ApprovalStatus, AuditEntry, ManagedUser, PendingAdmin, PermissionItem, ProjectSummary, ProjectUserPage, RoleItem,
-  ScopedPermissionPage, ScopedRolePage, UserPage,
+  PermissionPage, ScopedRolePage, UserPage,
 } from './types';
 
-/** The scope of a role or permission: `''` is the defaults every project shares, otherwise a project. */
+/** The scope of a role: `''` is the defaults every project shares, otherwise a project. */
 export type Scope = string;
-const base = (scope: Scope, kind: 'roles' | 'permissions') => (scope ? `/projects/${encodeURIComponent(scope)}/${kind}` : `/defaults/${kind}`);
+const rolesPath = (scope: Scope) => (scope ? `/projects/${encodeURIComponent(scope)}/roles` : '/defaults/roles');
 
 export const useProjects = () => useQuery({ queryKey: ['projects'], queryFn: () => api<ProjectSummary[]>('/projects') });
 
@@ -59,7 +59,7 @@ export function useUsers(f: AllUsersFilter) {
   });
 }
 
-/** What a list of roles or permissions shows: `''` everything, `'*'` only the defaults, a project = the defaults plus its own. */
+/** What a list shows. `customer`: `''` everything, `'*'` only what applies to all projects, a project = that plus its own. */
 export interface CatalogFilter {
   customer: string;
   q: string;
@@ -85,7 +85,7 @@ export const useRoles = (f: CatalogFilter) =>
 export const usePermissions = (f: CatalogFilter) =>
   useQuery({
     queryKey: ['permissions', f],
-    queryFn: () => api<ScopedPermissionPage>(`/permissions?${catalogParams(f)}`),
+    queryFn: () => api<PermissionPage>(`/permissions?${catalogParams(f)}`),
     placeholderData: keepPreviousData,
   });
 
@@ -168,36 +168,39 @@ export interface RoleInput {
 
 export const useCreateRole = () =>
   useMutate<RoleInput & { scope: Scope }, RoleItem>(
-    ({ scope, ...body }) => api<RoleItem>(base(scope, 'roles'), { method: 'POST', json: body }),
+    ({ scope, ...body }) => api<RoleItem>(rolesPath(scope), { method: 'POST', json: body }),
     'Role created',
   );
 
 export const useUpdateRole = () =>
   useMutate<Partial<RoleInput> & { scope: Scope; id: string }, RoleItem>(
-    ({ scope, id, ...body }) => api<RoleItem>(`${base(scope, 'roles')}/${encodeURIComponent(id)}`, { method: 'PATCH', json: body }),
+    ({ scope, id, ...body }) => api<RoleItem>(`${rolesPath(scope)}/${encodeURIComponent(id)}`, { method: 'PATCH', json: body }),
     'Role updated',
   );
 
 export const useDeleteRole = () =>
   useMutate<{ scope: Scope; id: string }>(
-    (v) => api(`${base(v.scope, 'roles')}/${encodeURIComponent(v.id)}`, { method: 'DELETE' }),
+    (v) => api(`${rolesPath(v.scope)}/${encodeURIComponent(v.id)}`, { method: 'DELETE' }),
     'Role deleted',
   );
 
+export interface PermissionInput {
+  name: string;
+  projects: string[];
+  description: string;
+}
+
 export const useCreatePermission = () =>
-  useMutate<{ scope: Scope; key: string; description: string }, PermissionItem>(
-    ({ scope, ...body }) => api<PermissionItem>(base(scope, 'permissions'), { method: 'POST', json: body }),
+  useMutate<PermissionInput, PermissionItem>(
+    (body) => api<PermissionItem>('/permissions', { method: 'POST', json: body }),
     'Permission created',
   );
 
 export const useDeletePermission = () =>
-  useMutate<{ scope: Scope; id: string }>(
-    (v) => api(`${base(v.scope, 'permissions')}/${encodeURIComponent(v.id)}`, { method: 'DELETE' }),
-    'Permission deleted',
-  );
+  useMutate<string>((id) => api(`/permissions/${encodeURIComponent(id)}`, { method: 'DELETE' }), 'Permission deleted');
 
 export const useUpdatePermission = () =>
-  useMutate<{ scope: Scope; id: string; key: string; description: string }, PermissionItem>(
-    ({ scope, id, ...body }) => api<PermissionItem>(`${base(scope, 'permissions')}/${encodeURIComponent(id)}`, { method: 'PATCH', json: body }),
+  useMutate<PermissionInput & { id: string }, PermissionItem>(
+    ({ id, ...body }) => api<PermissionItem>(`/permissions/${encodeURIComponent(id)}`, { method: 'PATCH', json: body }),
     'Permission updated',
   );

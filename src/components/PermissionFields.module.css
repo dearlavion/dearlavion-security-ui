@@ -1,0 +1,52 @@
+.label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--color-ink-soft);
+}
+
+.dropdown summary {
+  cursor: pointer;
+  font-size: 14.5px;
+  font-weight: 500;
+  color: var(--color-ink);
+  background: var(--tint-cream);
+  border: 1.5px solid transparent;
+  border-radius: 14px;
+  padding: 12px 16px;
+}
+
+.dropdown summary:focus-visible,
+.dropdown[open] summary {
+  outline: none;
+  border-color: var(--color-coral);
+}
+
+.menu {
+  display: flex;
+  flex-direction: column;
+  margin-top: 6px;
+  padding: 6px 16px;
+  max-height: 220px;
+  overflow-y: auto;
+  border: 1.5px solid var(--color-line);
+  border-radius: 14px;
+}
+
+/* Inside a .form-field the global label/input rules would restyle these, so win on specificity. */
+.menu .option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.menu .option input {
+  width: auto;
+  padding: 0;
+  background: none;
+  accent-color: var(--color-coral);
+}

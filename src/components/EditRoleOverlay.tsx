@@ -13,9 +13,9 @@ export function EditRoleOverlay({ item, onClose }: { item: ScopedRole; onClose: 
   const [keys, setKeys] = useState(role.permissionKeys);
   const [error, setError] = useState<string | null>(null);
   const update = useUpdateRole();
-  // A default role may only link default permissions; a project's role those plus its own.
+  // A default role may only link permissions open to all projects; a project's role also those listing that project.
   const { data } = usePermissions({ customer: item.customer ?? '*', q: '', page: 1, size: 100 });
-  const options = (data?.items ?? []).map((p) => p.permission);
+  const options = data?.items ?? [];
 
   const save = () => {
     setError(null);

@@ -23,21 +23,3 @@
   color: var(--color-coral-deep);
   box-shadow: 0 2px 8px -4px rgba(58, 46, 46, 0.3);
 }
-
-/* A table cell's main text that opens the row: looks like text, acts like a link. */
-.rowLink {
-  border: none;
-  background: none;
-  padding: 0;
-  font: inherit;
-  font-weight: 700;
-  color: var(--color-ink);
-  cursor: pointer;
-  text-align: left;
-}
-
-.rowLink:hover,
-.rowLink:focus-visible {
-  color: var(--color-coral-deep);
-  outline: none;
-}

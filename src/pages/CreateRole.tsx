@@ -13,9 +13,9 @@ export function CreateRole() {
   const [keys, setKeys] = useState<string[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [created, setCreated] = useState<string | null>(null);
-  // A default role can link only default permissions; a project's role those plus the project's own.
+  // A default role can link only permissions open to all projects; a project's role also those listing that project.
   const { data } = usePermissions({ customer: scope || '*', q: '', page: 1, size: 100 });
-  const options = (data?.items ?? []).map((p) => p.permission);
+  const options = data?.items ?? [];
 
   const submit = (e: FormEvent) => {
     e.preventDefault();
@@ -63,7 +63,7 @@ export function CreateRole() {
           <label>Permissions</label>
           {data ? <PermissionChecklist options={options} value={keys} onChange={setKeys} /> : <p className="muted">Loading…</p>}
           <span className="hint">
-            A role that links read, create, update or delete opens a project's admin area to its holders. Not seeing a permission? <Link to="/permissions">Create it</Link> first.
+            A role that links BASIC_READ, BASIC_UPDATE or BASIC_DELETE opens a project's admin area to its holders. Not seeing a permission? <Link to="/permissions">Create it</Link> first.
           </span>
         </div>
 
