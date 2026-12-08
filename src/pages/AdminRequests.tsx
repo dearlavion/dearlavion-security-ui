@@ -46,7 +46,7 @@ export function AdminRequests() {
               {shown.map(({ customer, user }) => (
                 <tr key={`${customer}/${user.username}`}>
                   <td className="stack-title"><strong>{fullName(user)}</strong><div className="muted">@{user.username}</div></td>
-                  <td data-label="Project"><Link to={`/projects/${encodeURIComponent(customer)}`}><span className="badge badge-lavender">{customer}</span></Link></td>
+                  <td data-label="Project"><Link to={`/customers/${encodeURIComponent(customer)}`}><span className="badge badge-lavender">{customer}</span></Link></td>
                   <td data-label="Email">{user.email}</td>
                   <td><UserActions customer={customer} user={user} /></td>
                 </tr>

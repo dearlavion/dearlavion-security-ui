@@ -78,7 +78,7 @@ export function Roles() {
                       </td>
                       <td data-label="Applies to">
                         {item.customer
-                          ? <Link to={`/projects/${encodeURIComponent(item.customer)}`}><span className="badge badge-lavender">{item.customer}</span></Link>
+                          ? <Link to={`/customers/${encodeURIComponent(item.customer)}`}><span className="badge badge-lavender">{item.customer}</span></Link>
                           : <span className="badge badge-green">All projects</span>}
                       </td>
                       <td data-label="Permissions"><PermissionChips keys={role.permissionKeys} /></td>

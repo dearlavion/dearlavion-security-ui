@@ -35,9 +35,14 @@ export interface ManagedUser {
   permissions: string[];
 }
 
-export interface ProjectSummary {
+export interface CustomerSummary {
   customer: string;
-  /** Whether people can authenticate against this project. */
+  description: string | null;
+  /** Session length in hours. */
+  session: number;
+  /** Whether it is listed in the auth service's CUSTOMERS setting. */
+  configured: boolean;
+  /** Whether people can authenticate against this customer. */
   enabled: boolean;
   admins: number;
   users: number;

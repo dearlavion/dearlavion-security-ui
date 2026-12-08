@@ -78,7 +78,7 @@ export function Users() {
                   return (
                     <tr key={`${project}/${u.username}`}>
                       <td className="stack-title"><strong>{fullName(u)}</strong><div className="muted">@{u.username}</div></td>
-                      <td data-label="Project"><Link to={`/projects/${encodeURIComponent(project)}`}><span className="badge badge-lavender">{project}</span></Link></td>
+                      <td data-label="Project"><Link to={`/customers/${encodeURIComponent(project)}`}><span className="badge badge-lavender">{project}</span></Link></td>
                       <td data-label="Email">{u.email}</td>
                       <td data-label="Role"><RoleBadge user={u} /></td>
                       <td data-label="Permissions"><PermissionChips keys={u.permissions} /></td>

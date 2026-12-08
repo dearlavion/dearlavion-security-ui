@@ -12,10 +12,10 @@ import { CreateRole } from './pages/CreateRole';
 import { ForgotPassword } from './pages/ForgotPassword';
 import { Login } from './pages/Login';
 import { ResetPassword } from './pages/ResetPassword';
-import { ProjectDetail } from './pages/ProjectDetail';
+import { CustomerDetail } from './pages/CustomerDetail';
 import { CreatePermission } from './pages/CreatePermission';
 import { Permissions } from './pages/Permissions';
-import { Projects } from './pages/Projects';
+import { Customers } from './pages/Customers';
 import { Roles } from './pages/Roles';
 import { Users } from './pages/Users';
 
@@ -53,8 +53,8 @@ export const router = createBrowserRouter([
       {
         element: <RequireSuperadmin />,
         children: [
-          { path: '/projects', element: <Projects /> },
-          { path: '/projects/:customer', element: <ProjectDetail /> },
+          { path: '/customers', element: <Customers /> },
+          { path: '/customers/:customer', element: <CustomerDetail /> },
           { path: '/admin-requests', element: <AdminRequests /> },
           { path: '/users', element: <Users /> },
           { path: '/users/new', element: <CreateUser /> },
@@ -67,7 +67,7 @@ export const router = createBrowserRouter([
       },
       // The page used to be called Approvals.
       { path: '/approvals', element: <Navigate to="/admin-requests" replace /> },
-      { path: '*', element: <Navigate to="/projects" replace /> },
+      { path: '*', element: <Navigate to="/customers" replace /> },
     ],
   },
 ]);

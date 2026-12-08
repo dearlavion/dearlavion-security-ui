@@ -331,6 +331,7 @@ h3 {
 .badge-lavender { background: var(--tint-lavender); color: #86609a; }
 .badge-marigold { background: var(--tint-marigold); color: #a8741a; }
 .badge-pink { background: var(--tint-pink); color: #b0506a; }
+.badge-red { background: #fbe3e1; color: #b3342b; }
 .badge-blue { background: var(--tint-blue); color: #3d7597; }
 
 .muted {

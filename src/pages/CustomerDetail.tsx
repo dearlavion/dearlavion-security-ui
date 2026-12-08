@@ -19,7 +19,7 @@ function useDebounced<T>(value: T, ms = 300) {
   return v;
 }
 
-export function ProjectDetail() {
+export function CustomerDetail() {
   const { customer = '' } = useParams();
   const [params, setParams] = useSearchParams();
   const tab = params.get('tab') === 'users' ? 'USER' : 'ADMIN';
@@ -51,7 +51,7 @@ export function ProjectDetail() {
     <>
       <div className="page-head">
         <div>
-          <p className="eyebrow"><Link to="/projects">Projects</Link> /</p>
+          <p className="eyebrow"><Link to="/customers">Customers</Link> /</p>
           <h1>{customer}</h1>
         </div>
       </div>
@@ -77,7 +77,7 @@ export function ProjectDetail() {
       {isPending && <p className="muted">Loading…</p>}
       {data && data.total === 0 && (
         <EmptyState icon={tab === 'ADMIN' ? '🛡️' : '👥'} title={`No ${tab === 'ADMIN' ? 'admins' : 'users'} found`}>
-          {q || status ? 'Try a different search or filter.' : tab === 'ADMIN' ? 'Admins appear here once they request access.' : 'Nobody has signed up to this project yet.'}
+          {q || status ? 'Try a different search or filter.' : tab === 'ADMIN' ? 'Admins appear here once they request access.' : 'Nobody has signed up to this customer yet.'}
         </EmptyState>
       )}
       {data && data.total > 0 && (

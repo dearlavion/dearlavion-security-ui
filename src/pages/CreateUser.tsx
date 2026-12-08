@@ -80,7 +80,7 @@ export function CreateUser() {
         {error && <p className="form-error">{error}</p>}
         {created && (
           <p className="form-error" style={{ background: 'var(--tint-green)', color: '#4f7a3f' }}>
-            Created @{created.username} in {created.customer}. <Link to={`/projects/${encodeURIComponent(created.customer)}`}>View project</Link>
+            Created @{created.username} in {created.customer}. <Link to={`/customers/${encodeURIComponent(created.customer)}`}>View customer</Link>
           </p>
         )}
         <button type="submit" className="btn btn-primary btn-block" disabled={create.isPending}>

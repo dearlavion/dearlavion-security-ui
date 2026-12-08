@@ -28,7 +28,7 @@ export function AppShell() {
       <div className={styles.blobB} aria-hidden="true" />
       <header className={styles.bar}>
         <div className={styles.barWrap}>
-          <Logo to="/projects" />
+          <Logo to="/customers" />
           <div className="spacer" />
           <div className={styles.accountWrap}><AccountMenu /></div>
           <button type="button" className={styles.menuToggle} onClick={() => setMenuOpen(!menuOpen)} aria-expanded={menuOpen} aria-label="Toggle menu">
@@ -39,7 +39,7 @@ export function AppShell() {
       <div className={styles.page}>
         <aside className={styles.sidebar}>
           <nav className={`${styles.nav} ${menuOpen ? styles.navOpen : ''}`}>
-            <NavLink to="/projects" className={link}><span className={styles.icon}>🧭</span>Projects</NavLink>
+            <NavLink to="/customers" className={link}><span className={styles.icon}>🧭</span>Customers</NavLink>
             <NavLink to="/admin-requests" className={link}>
               <span className={styles.icon}>🔔</span>Admin requests
               {!!pending?.length && <span className="badge badge-marigold" style={{ marginLeft: 'auto' }}>{pending.length}</span>}

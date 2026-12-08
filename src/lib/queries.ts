@@ -2,7 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { api } from './api';
 import { toast } from '../components/toastStore';
 import type {
-  ApprovalStatus, AuditEntry, ManagedUser, PendingAdmin, PermissionItem, ProjectSummary, ProjectUserPage, RoleItem,
+  ApprovalStatus, AuditEntry, ManagedUser, PendingAdmin, PermissionItem, CustomerSummary, ProjectUserPage, RoleItem,
   PermissionPage, ScopedRolePage, UserPage,
 } from './types';
 
@@ -10,7 +10,7 @@ import type {
 export type Scope = string;
 const rolesPath = (scope: Scope) => (scope ? `/projects/${encodeURIComponent(scope)}/roles` : '/defaults/roles');
 
-export const useProjects = () => useQuery({ queryKey: ['projects'], queryFn: () => api<ProjectSummary[]>('/projects') });
+export const useProjects = () => useQuery({ queryKey: ['projects'], queryFn: () => api<CustomerSummary[]>('/customers') });
 
 export const useApprovals = () => useQuery({ queryKey: ['approvals'], queryFn: () => api<PendingAdmin[]>('/approvals') });
 
@@ -82,10 +82,15 @@ export const useRoles = (f: CatalogFilter) =>
     placeholderData: keepPreviousData,
   });
 
-export const usePermissions = (f: CatalogFilter) =>
+/** `project`: only permissions that name it, without the ones open to all projects. */
+export const usePermissions = (f: CatalogFilter & { project?: string }) =>
   useQuery({
     queryKey: ['permissions', f],
-    queryFn: () => api<PermissionPage>(`/permissions?${catalogParams(f)}`),
+    queryFn: () => {
+      const params = catalogParams(f);
+      if (f.project) params.set('project', f.project);
+      return api<PermissionPage>(`/permissions?${params}`);
+    },
     placeholderData: keepPreviousData,
   });
 
@@ -153,9 +158,27 @@ export const useCreateUser = () =>
   );
 
 /** Switching a project changes its row and the audit log. */
+export interface CustomerInput {
+  description: string;
+  /** Hours. */
+  session: number;
+}
+
+export const useCreateCustomer = () =>
+  useMutate<CustomerInput & { name: string }, CustomerSummary>(
+    (body) => api<CustomerSummary>('/customers', { method: 'POST', json: body }),
+    'Customer added',
+  );
+
+export const useUpdateCustomer = () =>
+  useMutate<CustomerInput & { customer: string }, CustomerSummary>(
+    ({ customer, ...body }) => api<CustomerSummary>(`/customers/${encodeURIComponent(customer)}`, { method: 'PATCH', json: body }),
+    'Saved',
+  );
+
 export const useSetProjectEnabled = () =>
-  useMutate<{ customer: string; enabled: boolean }, ProjectSummary>(
-    (v) => api<ProjectSummary>(`/projects/${encodeURIComponent(v.customer)}/enabled`, { method: 'PATCH', json: { enabled: v.enabled } }),
+  useMutate<{ customer: string; enabled: boolean }, CustomerSummary>(
+    (v) => api<CustomerSummary>(`/customers/${encodeURIComponent(v.customer)}/enabled`, { method: 'PATCH', json: { enabled: v.enabled } }),
     'Saved',
   );
 

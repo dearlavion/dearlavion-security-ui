@@ -19,7 +19,7 @@ function useDebounced<T>(value: T, ms = 300) {
 /** The permission catalog. */
 export function Permissions() {
   const { data: projects } = useProjects();
-  const [customer, setCustomer] = useState('');
+  const [project, setProject] = useState('');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
@@ -27,7 +27,7 @@ export function Permissions() {
   const [editing, setEditing] = useState<PermissionItem | null>(null);
   const q = useDebounced(search);
 
-  const { data, isPending, isFetching, error } = usePermissions({ customer, q, page, size });
+  const { data, isPending, isFetching, error } = usePermissions({ customer: '', project, q, page, size });
   useEffect(() => {
     if (data) setPage((p) => clampPage(p, size, data.total));
   }, [data, size]);
@@ -44,9 +44,8 @@ export function Permissions() {
       </div>
 
       <div className="row" style={{ marginBottom: 16 }}>
-        <select className="input" style={{ maxWidth: 240 }} aria-label="Project" value={customer} onChange={(e) => { setCustomer(e.target.value); setPage(1); }}>
-          <option value="">All permissions</option>
-          <option value="*">Open to all projects</option>
+        <select className="input" style={{ maxWidth: 240 }} aria-label="Project" value={project} onChange={(e) => { setProject(e.target.value); setPage(1); }}>
+          <option value="">All</option>
           {projects?.map((p) => <option key={p.customer} value={p.customer}>{p.customer}</option>)}
         </select>
         <input className="input" style={{ maxWidth: 320 }} type="search" placeholder="Search permissions" aria-label="Search permissions"
@@ -57,7 +56,7 @@ export function Permissions() {
       {error && <p className="form-error">{error.message}</p>}
       {isPending && <p className="muted">Loading…</p>}
       {data && data.total === 0 && (
-        <EmptyState icon="🔑" title="No permissions found">{q || customer ? 'Try a different search or filter.' : 'Nothing here yet.'}</EmptyState>
+        <EmptyState icon="🔑" title="No permissions found">{q || project ? 'Try a different search or filter.' : 'Nothing here yet.'}</EmptyState>
       )}
       {data && data.total > 0 && (
         <>
