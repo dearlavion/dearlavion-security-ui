@@ -3,6 +3,8 @@ import { useAudit } from '../lib/queries';
 
 const ACTIONS: Record<string, string> = {
   APPROVAL: 'Approval',
+  PROMOTE: 'Made administrator',
+  DEMOTE: 'Made normal user',
   CREATE: 'User created',
   ACTIVATE: 'Restored',
   DEACTIVATE: 'Deactivated',
@@ -32,7 +34,7 @@ export function Audit() {
       </div>
       {isPending && <p className="muted">Loading…</p>}
       {error && <p className="form-error">{error.message}</p>}
-      {data?.length === 0 && <EmptyState icon="📜" title="No activity yet">Approvals, rejections and deactivations are recorded here.</EmptyState>}
+      {data?.length === 0 && <EmptyState icon="📜" title="No activity yet">Promotions, role changes and deactivations are recorded here.</EmptyState>}
       {!!data?.length && (
         <div className="table-wrap">
           <table className="table table-stack">

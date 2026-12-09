@@ -1,20 +1,8 @@
-import type { ApprovalStatus, ManagedUser } from '../lib/types';
+import type { ManagedUser } from '../lib/types';
 
-const STATUS: Record<ApprovalStatus, { label: string; cls: string }> = {
-  PENDING: { label: 'Pending', cls: 'badge-marigold' },
-  APPROVED: { label: 'Approved', cls: 'badge-green' },
-  REJECTED: { label: 'Rejected', cls: 'badge-pink' },
-};
-
-export function StatusBadge({ status }: { status: ApprovalStatus }) {
-  const s = STATUS[status];
-  return <span className={`badge ${s.cls}`}>{s.label}</span>;
-}
-
-/** The role a user holds. Accounts that predate roles have none and keep their old access. */
+/** The role a user holds. */
 export function RoleBadge({ user }: { user: ManagedUser }) {
-  if (!user.roleName) return <span className="muted">No role</span>;
-  return <span className="badge badge-lavender">{user.roleName}</span>;
+  return <span className="badge badge-lavender">{user.role}</span>;
 }
 
 /** A few permission keys, then "+n". */

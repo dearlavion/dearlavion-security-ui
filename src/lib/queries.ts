@@ -2,19 +2,24 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import { api } from './api';
 import { toast } from '../components/toastStore';
 import type {
-  ApprovalStatus, AuditEntry, ManagedUser, PendingAdmin, PermissionItem, CustomerSummary, ProjectUserPage, RoleItem,
+  AuditEntry, ManagedUser, PermissionItem, CustomerSummary, ProjectUser, ProjectUserPage, RoleItem,
   PermissionPage, RolePage, UserPage,
 } from './types';
 
 export const useProjects = () => useQuery({ queryKey: ['projects'], queryFn: () => api<CustomerSummary[]>('/customers') });
 
-export const useApprovals = () => useQuery({ queryKey: ['approvals'], queryFn: () => api<PendingAdmin[]>('/approvals') });
+/** Every administrator, or those of one customer; `q` searches name, username and email. */
+export function useAdministrators(customer: string, q: string) {
+  const params = new URLSearchParams();
+  if (customer) params.set('customer', customer);
+  if (q.trim()) params.set('q', q.trim());
+  return useQuery({ queryKey: ['administrators', customer, q.trim()], queryFn: () => api<ProjectUser[]>(`/administrators?${params}`) });
+}
 
 export const useAudit = () => useQuery({ queryKey: ['audit'], queryFn: () => api<AuditEntry[]>('/audit?limit=100') });
 
 export interface UserFilter {
   role: 'ADMIN' | 'USER';
-  status?: ApprovalStatus;
   q: string;
   /** 1-based, like the Pagination component. */
   page: number;
@@ -23,7 +28,6 @@ export interface UserFilter {
 
 export function useProjectUsers(customer: string, f: UserFilter) {
   const params = new URLSearchParams({ role: f.role, page: String(f.page - 1), size: String(f.size) });
-  if (f.status) params.set('status', f.status);
   if (f.q.trim()) params.set('q', f.q.trim());
   return useQuery({
     queryKey: ['users', customer, f],
@@ -87,34 +91,34 @@ export const usePermissions = (f: CatalogFilter) =>
     placeholderData: keepPreviousData,
   });
 
-/** Roles, permissions, approvals and counts all depend on each other, so any change refreshes them all. */
+/** Roles, permissions, administrators and counts all depend on each other, so any change refreshes them all. */
 function useMutate<T, R = unknown>(mutationFn: (v: T) => Promise<R>, done: string) {
   const qc = useQueryClient();
   return useMutation({
     mutationFn,
     onSuccess: async () => {
-      await Promise.all(['projects', 'users', 'approvals', 'roles', 'permissions', 'audit'].map((key) => qc.invalidateQueries({ queryKey: [key] })));
+      await Promise.all(['projects', 'users', 'administrators', 'roles', 'permissions', 'audit'].map((key) => qc.invalidateQueries({ queryKey: [key] })));
       toast.success(done);
     },
     onError: (err: Error) => toast.error(err.message),
   });
 }
 
-interface Decision {
-  customer: string;
-  username: string;
-  status: ApprovalStatus;
-  /** Needed to approve: giving the role is the approval. */
-  roleId?: string;
-}
-
-export const useDecide = (done = 'Saved') =>
-  useMutate<Decision>(
-    (d) => api<ManagedUser>(`/projects/${encodeURIComponent(d.customer)}/users/${encodeURIComponent(d.username)}/approval`, {
+/** Makes a normal user an administrator, with an admin role. */
+export const usePromote = () =>
+  useMutate<{ customer: string; username: string; roleId: string }>(
+    (v) => api<ManagedUser>(`/projects/${encodeURIComponent(v.customer)}/users/${encodeURIComponent(v.username)}/promote`, {
       method: 'PATCH',
-      json: { status: d.status, roleId: d.roleId },
+      json: { roleId: v.roleId },
     }),
-    done,
+    'Promoted to administrator',
+  );
+
+/** Turns an administrator back into a normal user. */
+export const useDemote = () =>
+  useMutate<{ customer: string; username: string }>(
+    (v) => api<ManagedUser>(`/projects/${encodeURIComponent(v.customer)}/users/${encodeURIComponent(v.username)}/demote`, { method: 'PATCH' }),
+    'Changed to a normal user',
   );
 
 export const useAssignRole = () =>

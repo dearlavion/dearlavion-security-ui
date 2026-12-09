@@ -1,30 +1,29 @@
 import { useState } from 'react';
-import { useDecide, useSetActive } from '../lib/queries';
+import { useDemote, useSetActive } from '../lib/queries';
 import type { ManagedUser } from '../lib/types';
 import { fullName } from './Badges';
 import { ConfirmOverlay } from './ConfirmOverlay';
 import { RoleOverlay } from './RoleOverlay';
 
-type Open = 'role' | 'reject' | 'deactivate' | null;
+type Open = 'promote' | 'role' | 'demote' | 'deactivate' | null;
 
-/** Row actions: admin requests are approved (by giving a role) or rejected; anyone can change role, be deactivated or restored. */
+/** Row actions: a normal user can be made an administrator; an administrator can change role or become a normal user; anyone can be deactivated or restored. */
 export function UserActions({ customer, user }: { customer: string; user: ManagedUser }) {
   const [open, setOpen] = useState<Open>(null);
-  const decide = useDecide('Admin rejected');
+  const demote = useDemote();
   const setActive = useSetActive();
   const isAdmin = user.activeProfile === 'ADMIN' || user.activeProfile === 'STAFF';
-  const waiting = isAdmin && user.status !== 'APPROVED';
   const close = () => setOpen(null);
 
   return (
     <div className="row" style={{ gap: 6, flexWrap: 'nowrap' }}>
-      {waiting ? (
-        <button type="button" className="btn btn-primary btn-sm" onClick={() => setOpen('role')}>Approve</button>
+      {isAdmin ? (
+        <>
+          <button type="button" className="btn btn-soft btn-sm" onClick={() => setOpen('role')}>Change role</button>
+          <button type="button" className="btn btn-danger btn-sm" onClick={() => setOpen('demote')}>Make user</button>
+        </>
       ) : (
-        <button type="button" className="btn btn-soft btn-sm" onClick={() => setOpen('role')}>Change role</button>
-      )}
-      {isAdmin && user.status !== 'REJECTED' && (
-        <button type="button" className="btn btn-danger btn-sm" onClick={() => setOpen('reject')}>Reject</button>
+        <button type="button" className="btn btn-primary btn-sm" onClick={() => setOpen('promote')}>Make admin</button>
       )}
       {user.active ? (
         <button type="button" className="btn btn-danger btn-sm" onClick={() => setOpen('deactivate')}>Deactivate</button>
@@ -32,15 +31,16 @@ export function UserActions({ customer, user }: { customer: string; user: Manage
         <button type="button" className="btn btn-soft btn-sm" onClick={() => setActive.mutate({ customer, username: user.username, active: true })}>Restore</button>
       )}
 
-      {open === 'role' && <RoleOverlay customer={customer} user={user} onClose={close} />}
-      {open === 'reject' && (
+      {open === 'promote' && <RoleOverlay customer={customer} user={user} mode="promote" onClose={close} />}
+      {open === 'role' && <RoleOverlay customer={customer} user={user} mode="change" onClose={close} />}
+      {open === 'demote' && (
         <ConfirmOverlay
-          title="Reject admin?"
-          message={`${fullName(user)} loses admin access to ${customer} straight away and can't sign in until approved again.`}
-          confirmLabel="Reject"
-          busy={decide.isPending}
+          title="Make a normal user?"
+          message={`${fullName(user)} loses admin access to ${customer} straight away and becomes a normal user.`}
+          confirmLabel="Make user"
+          busy={demote.isPending}
           onClose={close}
-          onConfirm={() => decide.mutate({ customer, username: user.username, status: 'REJECTED' }, { onSuccess: close })}
+          onConfirm={() => demote.mutate({ customer, username: user.username }, { onSuccess: close })}
         />
       )}
       {open === 'deactivate' && (

@@ -1,7 +1,6 @@
 /** The account type of a user, as the auth service stores it (a role's `accountType` is ADMIN or USER). */
 export type AccountType = 'ADMIN' | 'USER';
 export type Role = 'SUPERADMIN' | 'STAFF' | AccountType;
-export type ApprovalStatus = 'PENDING' | 'APPROVED' | 'REJECTED';
 
 /** The signed-in superadmin. */
 export interface User {
@@ -27,10 +26,8 @@ export interface ManagedUser {
   phone: string | null;
   activeProfile: Role;
   active: boolean;
-  status: ApprovalStatus;
-  /** The role they hold; null for accounts that predate roles. */
-  roleId: string | null;
-  roleName: string | null;
+  /** The role they hold: a role id, or SUPERADMIN. */
+  role: string;
   /** What the role gives them (permission keys). */
   permissions: string[];
 }
@@ -48,7 +45,6 @@ export interface CustomerSummary {
   enabled: boolean;
   admins: number;
   users: number;
-  pending: number;
 }
 
 export interface ProjectUser {
@@ -61,11 +57,6 @@ export interface ProjectUserPage {
   total: number;
   page: number;
   size: number;
-}
-
-export interface PendingAdmin {
-  customer: string;
-  user: ManagedUser;
 }
 
 export interface UserPage {

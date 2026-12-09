@@ -4,7 +4,7 @@ import { AppShell } from './components/AppShell';
 import { Toast } from './components/Toast';
 import { refreshSession } from './lib/authApi';
 import { useSession } from './lib/session';
-import { AdminRequests } from './pages/AdminRequests';
+import { Administrators } from './pages/Administrators';
 import { Audit } from './pages/Audit';
 import { Denied } from './pages/Denied';
 import { CreateUser } from './pages/CreateUser';
@@ -55,7 +55,7 @@ export const router = createBrowserRouter([
         children: [
           { path: '/customers', element: <Customers /> },
           { path: '/customers/:customer', element: <CustomerDetail /> },
-          { path: '/admin-requests', element: <AdminRequests /> },
+          { path: '/administrators', element: <Administrators /> },
           { path: '/users', element: <Users /> },
           { path: '/users/new', element: <CreateUser /> },
           { path: '/roles', element: <Roles /> },
@@ -66,7 +66,8 @@ export const router = createBrowserRouter([
         ],
       },
       // The page used to be called Approvals.
-      { path: '/approvals', element: <Navigate to="/admin-requests" replace /> },
+      { path: '/approvals', element: <Navigate to="/administrators" replace /> },
+      { path: '/admin-requests', element: <Navigate to="/administrators" replace /> },
       { path: '*', element: <Navigate to="/customers" replace /> },
     ],
   },

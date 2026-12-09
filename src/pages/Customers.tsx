@@ -66,7 +66,6 @@ export function Customers() {
                   <th>Description</th>
                   <th>Admins</th>
                   <th>Users</th>
-                  <th>Requests</th>
                   <th>Authentication</th>
                   <th>Session token</th>
                   <th>Verification token</th>
@@ -86,9 +85,6 @@ export function Customers() {
                     <td data-label="Description" className="muted">{p.description ?? '—'}</td>
                     <td data-label="Admins">{p.admins}</td>
                     <td data-label="Users">{p.users}</td>
-                    <td data-label="Requests">
-                      {p.pending > 0 ? <span className="badge badge-marigold">{p.pending} pending</span> : <span className="muted">—</span>}
-                    </td>
                     {/* A switch is not a link to the project, so it must not trigger the row click. */}
                     <td data-label="Authentication" onClick={(e) => e.stopPropagation()}>
                       <div className="row" style={{ gap: 10, flexWrap: 'nowrap' }}>

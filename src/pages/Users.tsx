@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router';
-import { fullName, PermissionChips, RoleBadge, StatusBadge } from '../components/Badges';
+import { fullName, PermissionChips, RoleBadge } from '../components/Badges';
 import { EmptyState } from '../components/EmptyState';
 import { clampPage, Pagination } from '../components/Pagination';
 import { UserActions } from '../components/UserActions';
@@ -74,7 +74,6 @@ export function Users() {
               </thead>
               <tbody>
                 {data.items.map(({ customer: project, user: u }) => {
-                  const isAdmin = u.activeProfile === 'ADMIN' || u.activeProfile === 'STAFF';
                   return (
                     <tr key={`${project}/${u.username}`}>
                       <td className="stack-title"><strong>{fullName(u)}</strong><div className="muted">@{u.username}</div></td>
@@ -84,7 +83,6 @@ export function Users() {
                       <td data-label="Permissions"><PermissionChips keys={u.permissions} /></td>
                       <td data-label="Account">
                         {u.active ? <span className="badge badge-green">Active</span> : <span className="badge">Deactivated</span>}
-                        {isAdmin && u.status !== 'APPROVED' && <> <StatusBadge status={u.status} /></>}
                       </td>
                       <td><UserActions customer={project} user={u} /></td>
                     </tr>

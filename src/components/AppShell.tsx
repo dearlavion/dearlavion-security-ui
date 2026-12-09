@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router';
 import { logout } from '../lib/authApi';
-import { useApprovals } from '../lib/queries';
 import { AccountMenu } from './AccountMenu';
 import { Logo } from './Logo';
 import styles from './AppShell.module.css';
@@ -10,7 +9,6 @@ import styles from './AppShell.module.css';
 export function AppShell() {
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const { data: pending } = useApprovals();
   const [menuOpen, setMenuOpen] = useState(false);
 
   useEffect(() => setMenuOpen(false), [pathname]);
@@ -40,9 +38,8 @@ export function AppShell() {
         <aside className={styles.sidebar}>
           <nav className={`${styles.nav} ${menuOpen ? styles.navOpen : ''}`}>
             <NavLink to="/customers" className={link}><span className={styles.icon}>🧭</span>Customers</NavLink>
-            <NavLink to="/admin-requests" className={link}>
-              <span className={styles.icon}>🔔</span>Admin requests
-              {!!pending?.length && <span className="badge badge-marigold" style={{ marginLeft: 'auto' }}>{pending.length}</span>}
+            <NavLink to="/administrators" className={link}>
+              <span className={styles.icon}>🔔</span>Administrators
             </NavLink>
             <NavGroup base="/users" label="Users" icon="👥" open={inUsers} link={link} sublink={sublink} />
             <NavGroup base="/roles" label="Role" icon="🏷️" open={inRoles} link={link} sublink={sublink} />

@@ -1,14 +1,12 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router';
-import { fullName, PermissionChips, RoleBadge, StatusBadge } from '../components/Badges';
+import { fullName, PermissionChips, RoleBadge } from '../components/Badges';
 import { EmptyState } from '../components/EmptyState';
 import { clampPage, Pagination } from '../components/Pagination';
 import { UserActions } from '../components/UserActions';
 import { useProjectUsers } from '../lib/queries';
-import type { ApprovalStatus } from '../lib/types';
 import styles from './Pages.module.css';
 
-const STATUSES: ApprovalStatus[] = ['PENDING', 'APPROVED', 'REJECTED'];
 
 function useDebounced<T>(value: T, ms = 300) {
   const [v, setV] = useState(value);
@@ -24,14 +22,12 @@ export function CustomerDetail() {
   const [params, setParams] = useSearchParams();
   const tab = params.get('tab') === 'users' ? 'USER' : 'ADMIN';
   const [search, setSearch] = useState('');
-  const [status, setStatus] = useState<ApprovalStatus | ''>('');
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
   const q = useDebounced(search);
 
   const { data, isPending, isFetching, error } = useProjectUsers(customer, {
     role: tab,
-    status: tab === 'ADMIN' && status ? status : undefined,
     q,
     page,
     size,
@@ -44,7 +40,6 @@ export function CustomerDetail() {
   const switchTab = (t: 'admins' | 'users') => {
     setParams(t === 'users' ? { tab: 'users' } : {});
     setPage(1);
-    setStatus('');
   };
 
   return (
@@ -64,12 +59,6 @@ export function CustomerDetail() {
       <div className="row" style={{ marginBottom: 16 }}>
         <input className="input" style={{ maxWidth: 320 }} type="search" placeholder="Search name, username or email" aria-label="Search"
           value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); }} />
-        {tab === 'ADMIN' && (
-          <select className="input" style={{ maxWidth: 180 }} aria-label="Status" value={status} onChange={(e) => { setStatus(e.target.value as ApprovalStatus | ''); setPage(1); }}>
-            <option value="">Any status</option>
-            {STATUSES.map((s) => <option key={s} value={s}>{s.charAt(0) + s.slice(1).toLowerCase()}</option>)}
-          </select>
-        )}
         {isFetching && !isPending && <span className="muted">Updating…</span>}
       </div>
 
@@ -77,7 +66,7 @@ export function CustomerDetail() {
       {isPending && <p className="muted">Loading…</p>}
       {data && data.total === 0 && (
         <EmptyState icon={tab === 'ADMIN' ? '🛡️' : '👥'} title={`No ${tab === 'ADMIN' ? 'admins' : 'users'} found`}>
-          {q || status ? 'Try a different search or filter.' : tab === 'ADMIN' ? 'Admins appear here once they request access.' : 'Nobody has signed up to this customer yet.'}
+          {q ? 'Try a different search.' : tab === 'ADMIN' ? 'Promote a user to make them an administrator.' : 'Nobody has signed up to this customer yet.'}
         </EmptyState>
       )}
       {data && data.total > 0 && (
@@ -88,7 +77,6 @@ export function CustomerDetail() {
                 <tr>
                   <th>Name</th>
                   <th>Email</th>
-                  {tab === 'ADMIN' && <th>Status</th>}
                   <th>Role</th>
                   <th>Permissions</th>
                   <th>Account</th>
@@ -100,7 +88,6 @@ export function CustomerDetail() {
                   <tr key={u.username}>
                     <td className="stack-title"><strong>{fullName(u)}</strong><div className="muted">@{u.username}</div></td>
                     <td data-label="Email">{u.email}</td>
-                    {tab === 'ADMIN' && <td data-label="Status"><StatusBadge status={u.status} /></td>}
                     <td data-label="Role"><RoleBadge user={u} /></td>
                     <td data-label="Permissions"><PermissionChips keys={u.permissions} /></td>
                     <td data-label="Account">{u.active ? <span className="badge badge-green">Active</span> : <span className="badge">Deactivated</span>}</td>
