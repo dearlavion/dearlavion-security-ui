@@ -41,6 +41,8 @@ export interface CustomerSummary {
   sessionTokenTimeout: number;
   /** Minutes an email verification link works. */
   verificationTokenTimeout: number;
+  /** The role new sign-ups get. */
+  defaultUserRole: string;
   /** Whether it is listed in the auth service's CUSTOMERS setting. */
   configured: boolean;
   /** Whether people can authenticate against this customer. */

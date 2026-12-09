@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { ConfirmOverlay } from '../components/ConfirmOverlay';
 import { CreateCustomerForm } from '../components/CreateCustomerForm';
 import { EditCustomerOverlay } from '../components/EditCustomerOverlay';
@@ -23,7 +23,9 @@ export function Customers() {
   const [disabling, setDisabling] = useState<CustomerSummary | null>(null);
   const setEnabled = useSetProjectEnabled();
   const [adding, setAdding] = useState(false);
-  const [editing, setEditing] = useState<CustomerSummary | null>(null);
+  // The open Edit popup is in the address: /customers/<customer>/edit.
+  const { customer: editingId = '' } = useParams();
+  const editing = data?.find((p) => p.customer === editingId);
 
   const matches = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -104,7 +106,7 @@ export function Customers() {
                         title={p.configured ? 'Listed in CUSTOMERS' : 'Not listed in CUSTOMERS'}>{p.configured ? 'Yes' : 'No'}</span>
                     </td>
                     <td onClick={(e) => e.stopPropagation()}>
-                      <button type="button" className="btn btn-soft btn-sm" onClick={() => setEditing(p)}>Edit</button>
+                      <button type="button" className="btn btn-soft btn-sm" onClick={() => navigate(`/customers/${encodeURIComponent(p.customer)}/edit`)}>Edit</button>
                     </td>
                   </tr>
                 ))}
@@ -122,7 +124,7 @@ export function Customers() {
         </Overlay>
       )}
 
-      {editing && <EditCustomerOverlay customer={editing} onClose={() => setEditing(null)} />}
+      {editing && <EditCustomerOverlay key={editing.customer} customer={editing} onClose={() => navigate('/customers')} />}
 
       {disabling && (
         <ConfirmOverlay

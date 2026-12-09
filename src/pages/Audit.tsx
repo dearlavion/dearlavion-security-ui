@@ -1,4 +1,6 @@
+import { useEffect, useState } from 'react';
 import { EmptyState } from '../components/EmptyState';
+import { clampPage, Pagination } from '../components/Pagination';
 import { useAudit } from '../lib/queries';
 
 const ACTIONS: Record<string, string> = {
@@ -23,6 +25,13 @@ const ACTIONS: Record<string, string> = {
 
 export function Audit() {
   const { data, isPending, error } = useAudit();
+  // The API sends the latest 100 entries at once, so paging happens here.
+  const [page, setPage] = useState(1);
+  const [size, setSize] = useState(10);
+  useEffect(() => {
+    if (data) setPage((p) => clampPage(p, size, data.length));
+  }, [data, size]);
+  const rows = data?.slice((page - 1) * size, page * size) ?? [];
   return (
     <>
       <div className="page-head">
@@ -40,7 +49,7 @@ export function Audit() {
           <table className="table table-stack">
             <thead><tr><th>When</th><th>By</th><th>Action</th><th>Customer</th><th>Account</th><th>Change</th></tr></thead>
             <tbody>
-              {data.map((e) => (
+              {rows.map((e) => (
                 <tr key={e.id}>
                   <td className="stack-title">{new Date(e.at).toLocaleString()}</td>
                   <td data-label="By">@{e.actor}</td>
@@ -53,6 +62,9 @@ export function Audit() {
             </tbody>
           </table>
         </div>
+      )}
+      {!!data?.length && (
+        <Pagination page={page} pageSize={size} total={data.length} noun="entries" onPage={setPage} onPageSize={(n) => { setSize(n); setPage(1); }} />
       )}
     </>
   );

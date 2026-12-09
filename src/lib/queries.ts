@@ -161,6 +161,8 @@ export interface CustomerInput {
   sessionTokenTimeout: number;
   /** Minutes. */
   verificationTokenTimeout: number;
+  /** A role id; left out when adding, where the built-in USER applies. */
+  defaultUserRole?: string;
 }
 
 export const useCreateCustomer = () =>

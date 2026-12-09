@@ -25,7 +25,7 @@ export function CreateCustomerForm({ onCreated }: { onCreated: () => void }) {
       </div>
       <CustomerFields value={values} onChange={setValues} />
       {error && <p className="form-error">{error}</p>}
-      <button type="submit" className="btn btn-primary btn-block" disabled={create.isPending}>
+      <button type="submit" className="btn btn-primary btn-block" disabled={create.isPending || !values.sessionTokenTimeout || !values.verificationTokenTimeout}>
         {create.isPending ? 'Adding…' : 'Add customer'}
       </button>
     </form>

@@ -55,6 +55,7 @@ export const router = createBrowserRouter([
         children: [
           { path: '/customers', element: <Customers /> },
           { path: '/customers/:customer', element: <CustomerDetail /> },
+          { path: '/customers/:customer/edit', element: <Customers /> },
           { path: '/administrators', element: <Administrators /> },
           { path: '/users', element: <Users /> },
           { path: '/users/new', element: <CreateUser /> },

@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router';
+import { MultiDropdown } from '../components/MultiDropdown';
 import { RoleSelect } from '../components/RoleSelect';
 import { ApiError } from '../lib/errors';
-import { useCreateUser, useProjects } from '../lib/queries';
+import { usePermissions, useCreateUser, useProjects, useRoles, useSetPermissions } from '../lib/queries';
 
 const USERNAME = /^[a-zA-Z0-9_.-]{3,40}$/;
 const EMPTY = { username: '', email: '', firstname: '', password: '' };
@@ -14,7 +15,17 @@ export function CreateUser() {
   const create = useCreateUser();
   const [chosen, setChosen] = useState('');
   const customer = chosen || projects?.[0]?.customer || '';
-  const [roleId, setRoleId] = useState('');
+  // The role starts as the customer's default user role; picking another one is up to you.
+  const [roleChoice, setRoleChoice] = useState<string | null>(null);
+  const roleId = roleChoice ?? projects?.find((p) => p.customer === customer)?.defaultUserRole ?? '';
+  // Which of the role's permissions the user gets; null means all of them.
+  const [picked, setPicked] = useState<string[] | null>(null);
+  const { data: roles } = useRoles({ customer, q: '', page: 1, size: 100 });
+  const { data: catalog } = usePermissions({ customer, q: '', page: 1, size: 100 });
+  const setOwn = useSetPermissions();
+  const role = roles?.items.find((r) => r.id === roleId);
+  const options = !role ? [] : role.permissions.includes('ALL') ? (catalog?.items ?? []).map((p) => p.id) : role.permissions;
+  const permissions = picked ?? options;
   const [form, setForm] = useState(EMPTY);
   const [error, setError] = useState<string | null>(null);
   const set = (k: keyof typeof EMPTY) => (e: React.ChangeEvent<HTMLInputElement>) => setForm({ ...form, [k]: e.target.value });
@@ -24,11 +35,22 @@ export function CreateUser() {
     setError(null);
     if (!customer) return setError('Choose a customer');
     if (!roleId) return setError('Choose a role');
+    if (permissions.length === 0) return setError('Choose at least one permission');
     if (!USERNAME.test(form.username.trim())) return setError('Username must be 3-40 letters, numbers, dots, dashes or underscores');
     if (!form.email.includes('@')) return setError('Enter a valid email');
     if (form.password.length < 8) return setError('Password must be at least 8 characters');
     create.mutate({ customer, roleId, ...form }, {
-      onSuccess: (user) => navigate(`/users/${encodeURIComponent(customer)}/${encodeURIComponent(user.username)}`),
+      onSuccess: async (user) => {
+        // Fewer than all of the role's permissions ticked: narrow the new user to them.
+        if (picked && picked.length !== options.length) {
+          try {
+            await setOwn.mutateAsync({ customer, username: user.username, permissions: picked });
+          } catch {
+            // the mutation already showed the error; the user exists with all of the role's permissions
+          }
+        }
+        navigate(`/users/${encodeURIComponent(customer)}/${encodeURIComponent(user.username)}`);
+      },
       onError: (err) => setError(err instanceof ApiError ? err.message : 'Could not create the user'),
     });
   };
@@ -46,12 +68,13 @@ export function CreateUser() {
       <form className="card" style={{ maxWidth: 560 }} onSubmit={submit}>
         <div className="form-field">
           <label htmlFor="customer">Customer</label>
-          <select id="customer" value={customer} onChange={(e) => { setChosen(e.target.value); setRoleId(''); }}>
+          <select id="customer" value={customer} onChange={(e) => { setChosen(e.target.value); setRoleChoice(null); setPicked(null); }}>
             {projects?.map((p) => <option key={p.customer} value={p.customer}>{p.customer}</option>)}
           </select>
         </div>
 
-        <RoleSelect customer={customer} value={roleId} onChange={setRoleId} />
+        <RoleSelect customer={customer} value={roleId} onChange={(id) => { setRoleChoice(id); setPicked(null); }} showPermissions={false} />
+        <MultiDropdown id="new-user-permissions" label="Permissions" options={options} value={permissions} onChange={setPicked} />
 
         <div className="form-row">
           <div className="form-field">
