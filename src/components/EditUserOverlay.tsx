@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { usePermissions, useAssignRole, useSetActive, useSetPermissions } from '../lib/queries';
+import { usePermissions, useAssignRole, useRoles, useSetActive, useSetPermissions } from '../lib/queries';
 import type { ManagedUser } from '../lib/types';
 import { MultiDropdown } from './MultiDropdown';
 import { Overlay } from './Overlay';
@@ -10,25 +10,36 @@ const READ_ONLY = { opacity: 0.7, outline: 'none', borderColor: 'transparent' } 
 
 const same = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
 
-/** Change a user's role, the permissions set on them, and whether they can sign in. The role's permissions apply on top of their own. */
+/** Change a user's role, which of the role's permissions they have, and whether they can sign in. A new role starts with none ticked. */
 export function EditUserFields({ customer, user, onSaved }: { customer: string; user: ManagedUser; onSaved?: () => void }) {
+  // What they have now: the narrowing, or everything their role gives.
+  const current = user.ownPermissions ?? user.permissions;
   const [roleId, setRoleId] = useState(user.role);
-  const [permissions, setPermissions] = useState(user.ownPermissions ?? []);
+  const [permissions, setPermissions] = useState(current);
   const [active, setActive] = useState(user.active);
   const { data: catalog } = usePermissions({ customer, q: '', page: 1, size: 100 });
+  const { data: roles } = useRoles({ customer, q: '', page: 1, size: 100 });
   const assign = useAssignRole();
   const setOwn = useSetPermissions();
   const setUserActive = useSetActive();
   const busy = assign.isPending || setOwn.isPending || setUserActive.isPending;
-  const changed = roleId !== user.role || active !== user.active || !same(permissions, user.ownPermissions ?? []);
-  // Keep a permission that is on the user but no longer offered, so saving doesn't silently drop it.
-  const options = [...new Set([...(catalog?.items ?? []).map((p) => p.id), ...permissions])];
+  const roleChanged = roleId !== user.role;
+  const changed = roleChanged || active !== user.active || !same(permissions, current);
+  // Only what the chosen role gives; ALL means every permission open to the customer.
+  const chosen = roles?.items.find((r) => r.id === roleId);
+  const options = !chosen ? current : chosen.permissions.includes('ALL') ? (catalog?.items ?? []).map((p) => p.id) : chosen.permissions;
+
+  // Another role has other permissions, so the field starts empty; going back to their own role puts theirs back.
+  const pickRole = (id: string) => {
+    setRoleId(id);
+    setPermissions(id === user.role ? current : []);
+  };
 
   const save = async () => {
     const who = { customer, username: user.username };
     try {
-      if (roleId !== user.role) await assign.mutateAsync({ ...who, roleId });
-      if (!same(permissions, user.ownPermissions ?? [])) await setOwn.mutateAsync({ ...who, permissions });
+      if (roleChanged) await assign.mutateAsync({ ...who, roleId });
+      if (roleChanged || !same(permissions, current)) await setOwn.mutateAsync({ ...who, permissions });
       if (active !== user.active) await setUserActive.mutateAsync({ ...who, active });
       onSaved?.();
     } catch {
@@ -46,7 +57,7 @@ export function EditUserFields({ customer, user, onSaved }: { customer: string; 
         <label htmlFor="edit-email">Email</label>
         <input id="edit-email" value={user.email} readOnly aria-readonly="true" tabIndex={-1} style={READ_ONLY} />
       </div>
-      <RoleSelect customer={customer} value={roleId} onChange={setRoleId} showPermissions={false} />
+      <RoleSelect customer={customer} value={roleId} onChange={pickRole} showPermissions={false} />
       <MultiDropdown id="user-permissions" label="Permissions" options={options} value={permissions} onChange={setPermissions} />
       <label className="row" style={{ gap: 10, flexWrap: 'nowrap', alignItems: 'center', padding: '12px 14px', border: '1px solid var(--line, #eadfd2)', borderRadius: 12, marginBottom: 20, cursor: 'pointer' }}>
         <input type="checkbox" style={{ width: 18, height: 18, flex: 'none', margin: 0 }} checked={active} onChange={(e) => setActive(e.target.checked)} />

@@ -30,8 +30,8 @@ export interface ManagedUser {
   role: string;
   /** Everything they may do: the role's permissions plus their own (permission keys). */
   permissions: string[];
-  /** Only the permissions set on the user themselves. */
-  ownPermissions: string[];
+  /** The ones the user was narrowed to; null means all of their role's. */
+  ownPermissions: string[] | null;
 }
 
 export interface CustomerSummary {
