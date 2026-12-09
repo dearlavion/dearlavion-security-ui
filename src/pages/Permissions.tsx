@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router';
 import { CreatePermissionForm } from '../components/CreatePermissionForm';
 import { EditPermissionOverlay } from '../components/EditPermissionOverlay';
 import { EmptyState } from '../components/EmptyState';
 import { Overlay } from '../components/Overlay';
 import { clampPage, Pagination } from '../components/Pagination';
-import { usePermissions, useProjects } from '../lib/queries';
-import type { PermissionItem } from '../lib/types';
+import { usePermission, usePermissions, useProjects } from '../lib/queries';
 
 function useDebounced<T>(value: T, ms = 300) {
   const [v, setV] = useState(value);
@@ -24,7 +24,11 @@ export function Permissions() {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
   const [creating, setCreating] = useState(false);
-  const [editing, setEditing] = useState<PermissionItem | null>(null);
+  // The open popup is in the address: /permissions/<id>.
+  const { id: openId = '' } = useParams();
+  const navigate = useNavigate();
+  const { data: editing } = usePermission(openId);
+  const close = () => navigate('/permissions');
   const q = useDebounced(search);
 
   const { data, isPending, isFetching, error } = usePermissions({ customer: '', only: project, q, page, size });
@@ -69,7 +73,7 @@ export function Permissions() {
                     <td className="stack-title"><strong>{p.id}</strong></td>
                     <td data-label="Customers">{p.customers.join(', ') || '—'}</td>
                     <td data-label="Description" className="muted">{p.description ?? '—'}</td>
-                    <td><button type="button" className="btn btn-soft btn-sm" onClick={() => setEditing(p)}>Edit</button></td>
+                    <td><button type="button" className="btn btn-soft btn-sm" onClick={() => navigate(`/permissions/${encodeURIComponent(p.id)}`)}>Edit</button></td>
                   </tr>
                 ))}
               </tbody>
@@ -84,7 +88,7 @@ export function Permissions() {
           <CreatePermissionForm onCreated={() => setCreating(false)} />
         </Overlay>
       )}
-      {editing && <EditPermissionOverlay permission={editing} onClose={() => setEditing(null)} />}
+      {editing && <EditPermissionOverlay key={editing.id} permission={editing} onClose={close} />}
     </>
   );
 }

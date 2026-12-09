@@ -1,10 +1,10 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { EditRoleOverlay } from '../components/EditRoleOverlay';
+import { PermissionChips } from '../components/Badges';
 import { EmptyState } from '../components/EmptyState';
 import { clampPage, Pagination } from '../components/Pagination';
-import { useProjects, useRoles } from '../lib/queries';
-import type { RoleItem } from '../lib/types';
+import { useProjects, useRole, useRoles } from '../lib/queries';
 
 function useDebounced<T>(value: T, ms = 300) {
   const [v, setV] = useState(value);
@@ -21,7 +21,11 @@ export function Roles() {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
-  const [editing, setEditing] = useState<RoleItem | null>(null);
+  // The open popup is in the address: /roles/<id>.
+  const { id: openId = '' } = useParams();
+  const navigate = useNavigate();
+  const { data: editing } = useRole(openId);
+  const close = () => navigate('/roles');
   const q = useDebounced(search);
 
   const { data, isPending, isFetching, error } = useRoles({ customer: '', only: customer, q, page, size });
@@ -61,14 +65,15 @@ export function Roles() {
         <>
           <div className="table-wrap">
             <table className="table table-stack">
-              <thead><tr><th>Role Name</th><th>Description</th><th>Customers</th><th /></tr></thead>
+              <thead><tr><th>Role Name</th><th>Description</th><th>Customers</th><th>Permissions</th><th /></tr></thead>
               <tbody>
                 {data.items.map((role) => (
                   <tr key={role.id}>
                     <td className="stack-title"><strong>{role.id}</strong></td>
                     <td data-label="Description" className="muted">{role.description ?? '—'}</td>
                     <td data-label="Customers">{role.customers.join(', ') || '—'}</td>
-                    <td><button type="button" className="btn btn-soft btn-sm" onClick={() => setEditing(role)}>Edit</button></td>
+                    <td data-label="Permissions"><PermissionChips keys={role.permissions} /></td>
+                    <td><button type="button" className="btn btn-soft btn-sm" onClick={() => navigate(`/roles/${encodeURIComponent(role.id)}`)}>Edit</button></td>
                   </tr>
                 ))}
               </tbody>
@@ -78,7 +83,7 @@ export function Roles() {
         </>
       )}
 
-      {editing && <EditRoleOverlay role={editing} onClose={() => setEditing(null)} />}
+      {editing && <EditRoleOverlay key={editing.id} role={editing} onClose={close} />}
     </>
   );
 }

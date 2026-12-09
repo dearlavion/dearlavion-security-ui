@@ -28,8 +28,10 @@ export interface ManagedUser {
   active: boolean;
   /** The role they hold: a role id, or SUPERADMIN. */
   role: string;
-  /** What the role gives them (permission keys). */
+  /** Everything they may do: the role's permissions plus their own (permission keys). */
   permissions: string[];
+  /** Only the permissions set on the user themselves. */
+  ownPermissions: string[];
 }
 
 export interface CustomerSummary {

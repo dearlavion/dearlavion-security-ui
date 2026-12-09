@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { fullName, PermissionChips, RoleBadge } from '../components/Badges';
 import { EmptyState } from '../components/EmptyState';
 import { clampPage, Pagination } from '../components/Pagination';
 import { UserActions } from '../components/UserActions';
-import { useProjects, useUsers } from '../lib/queries';
+import { useProjects, useUser, useUsers } from '../lib/queries';
+import { EditUserOverlay } from '../components/EditUserOverlay';
 
 function useDebounced<T>(value: T, ms = 300) {
   const [v, setV] = useState(value);
@@ -24,6 +25,10 @@ export function Users() {
   const [page, setPage] = useState(1);
   const [size, setSize] = useState(10);
   const q = useDebounced(search);
+  // The open popup is in the address: /users/<customer>/<username>.
+  const { customer: openCustomer = '', username: openUsername = '' } = useParams();
+  const navigate = useNavigate();
+  const { data: editing } = useUser(openCustomer, openUsername);
 
   const { data, isPending, isFetching, error } = useUsers({ customer, role, q, page, size });
   useEffect(() => {
@@ -49,7 +54,7 @@ export function Users() {
           {projects?.map((p) => <option key={p.customer} value={p.customer}>{p.customer}</option>)}
         </select>
         <select className="input" style={{ maxWidth: 200 }} aria-label="Role" value={role} onChange={(e) => { setRole(e.target.value as '' | 'ADMIN' | 'USER'); reset(); }}>
-          <option value="">Admins and users</option>
+          <option value="">ALL</option>
           <option value="ADMIN">Admins</option>
           <option value="USER">Users</option>
         </select>
@@ -84,7 +89,7 @@ export function Users() {
                       <td data-label="Account">
                         {u.active ? <span className="badge badge-green">Active</span> : <span className="badge">Deactivated</span>}
                       </td>
-                      <td><UserActions customer={project} user={u} /></td>
+                      <td><UserActions customer={project} user={u} onEdit={() => navigate(`/users/${encodeURIComponent(project)}/${encodeURIComponent(u.username)}`)} /></td>
                     </tr>
                   );
                 })}
@@ -94,6 +99,7 @@ export function Users() {
           <Pagination page={page} pageSize={size} total={data.total} noun="users" onPage={setPage} onPageSize={(s) => { setSize(s); reset(); }} />
         </>
       )}
+      {editing && <EditUserOverlay key={`${openCustomer}/${editing.username}`} customer={openCustomer} user={editing} onClose={() => navigate('/users')} />}
     </>
   );
 }

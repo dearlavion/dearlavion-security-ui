@@ -36,6 +36,13 @@ export function useProjectUsers(customer: string, f: UserFilter) {
   });
 }
 
+export const useUser = (customer: string, username: string) =>
+  useQuery({
+    queryKey: ['users', 'one', customer, username],
+    queryFn: () => api<ManagedUser>(`/projects/${encodeURIComponent(customer)}/users/${encodeURIComponent(username)}`),
+    enabled: !!customer && !!username,
+  });
+
 export interface AllUsersFilter {
   /** Empty means every project. */
   customer: string;
@@ -104,23 +111,6 @@ function useMutate<T, R = unknown>(mutationFn: (v: T) => Promise<R>, done: strin
   });
 }
 
-/** Makes a normal user an administrator, with an admin role. */
-export const usePromote = () =>
-  useMutate<{ customer: string; username: string; roleId: string }>(
-    (v) => api<ManagedUser>(`/projects/${encodeURIComponent(v.customer)}/users/${encodeURIComponent(v.username)}/promote`, {
-      method: 'PATCH',
-      json: { roleId: v.roleId },
-    }),
-    'Promoted to administrator',
-  );
-
-/** Turns an administrator back into a normal user. */
-export const useDemote = () =>
-  useMutate<{ customer: string; username: string }>(
-    (v) => api<ManagedUser>(`/projects/${encodeURIComponent(v.customer)}/users/${encodeURIComponent(v.username)}/demote`, { method: 'PATCH' }),
-    'Changed to a normal user',
-  );
-
 export const useAssignRole = () =>
   useMutate<{ customer: string; username: string; roleId: string }>(
     (v) => api<ManagedUser>(`/projects/${encodeURIComponent(v.customer)}/users/${encodeURIComponent(v.username)}/role`, {
@@ -135,6 +125,16 @@ export const useSetActive = () =>
     (v) => api<ManagedUser>(`/projects/${encodeURIComponent(v.customer)}/users/${encodeURIComponent(v.username)}/active`, {
       method: 'PATCH',
       json: { active: v.active },
+    }),
+    'Saved',
+  );
+
+/** Replaces the permissions set on the user themselves; the role's come on top. */
+export const useSetPermissions = () =>
+  useMutate<{ customer: string; username: string; permissions: string[] }>(
+    (v) => api<ManagedUser>(`/projects/${encodeURIComponent(v.customer)}/users/${encodeURIComponent(v.username)}/permissions`, {
+      method: 'PATCH',
+      json: { permissions: v.permissions },
     }),
     'Saved',
   );
@@ -191,6 +191,20 @@ export interface RoleInput {
 
 export const useCreateRole = () =>
   useMutate<RoleInput, RoleItem>((body) => api<RoleItem>('/roles', { method: 'POST', json: body }), 'Role created');
+
+export const usePermission = (id: string) =>
+  useQuery({
+    queryKey: ['permissions', 'one', id],
+    queryFn: () => api<PermissionItem>(`/permissions/${encodeURIComponent(id)}`),
+    enabled: !!id,
+  });
+
+export const useRole = (id: string) =>
+  useQuery({
+    queryKey: ['roles', 'one', id],
+    queryFn: () => api<RoleItem>(`/roles/${encodeURIComponent(id)}`),
+    enabled: !!id,
+  });
 
 export const useUpdateRole = () =>
   useMutate<RoleInput & { id: string }, RoleItem>(

@@ -83,6 +83,11 @@
   margin-bottom: 24px;
 }
 
+.compactTitle {
+  font-size: 20px;
+  margin-bottom: 8px;
+}
+
 @media (max-width: 480px) {
   .card {
     padding: 40px 24px 28px;
