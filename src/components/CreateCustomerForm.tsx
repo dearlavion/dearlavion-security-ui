@@ -6,7 +6,7 @@ import { CustomerFields } from './CustomerFields';
 export function CreateCustomerForm({ onCreated }: { onCreated: () => void }) {
   const create = useCreateCustomer();
   const [name, setName] = useState('');
-  const [values, setValues] = useState({ description: '', session: 12 });
+  const [values, setValues] = useState({ description: '', sessionTokenTimeout: 720, verificationTokenTimeout: 15 });
   const [error, setError] = useState<string | null>(null);
 
   const submit = (e: FormEvent) => {

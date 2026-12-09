@@ -5,7 +5,11 @@ import { CustomerFields } from './CustomerFields';
 import { Overlay } from './Overlay';
 
 export function EditCustomerOverlay({ customer, onClose }: { customer: CustomerSummary; onClose: () => void }) {
-  const [values, setValues] = useState({ description: customer.description ?? '', session: customer.session });
+  const [values, setValues] = useState({
+    description: customer.description ?? '',
+    sessionTokenTimeout: customer.sessionTokenTimeout,
+    verificationTokenTimeout: customer.verificationTokenTimeout,
+  });
   const [error, setError] = useState<string | null>(null);
   const update = useUpdateCustomer();
 

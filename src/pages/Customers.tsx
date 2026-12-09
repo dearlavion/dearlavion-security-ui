@@ -68,7 +68,8 @@ export function Customers() {
                   <th>Users</th>
                   <th>Requests</th>
                   <th>Authentication</th>
-                  <th>Session</th>
+                  <th>Session token</th>
+                  <th>Verification token</th>
                   <th>Configured</th>
                   <th />
                 </tr>
@@ -100,7 +101,8 @@ export function Customers() {
                         <span className={p.enabled ? 'muted' : 'badge badge-pink'}>{p.enabled ? 'Enabled' : 'Disabled'}</span>
                       </div>
                     </td>
-                    <td data-label="Session">{p.session} h</td>
+                    <td data-label="Session token">{p.sessionTokenTimeout} min</td>
+                    <td data-label="Verification token">{p.verificationTokenTimeout} min</td>
                     <td data-label="Configured">
                       <span className={`badge ${p.configured ? 'badge-green' : 'badge-red'}`}
                         title={p.configured ? 'Listed in CUSTOMERS' : 'Not listed in CUSTOMERS'}>{p.configured ? 'Yes' : 'No'}</span>

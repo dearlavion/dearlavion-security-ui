@@ -153,8 +153,10 @@ export const useCreateUser = () =>
 /** Switching a project changes its row and the audit log. */
 export interface CustomerInput {
   description: string;
-  /** Hours. */
-  session: number;
+  /** Minutes. */
+  sessionTokenTimeout: number;
+  /** Minutes. */
+  verificationTokenTimeout: number;
 }
 
 export const useCreateCustomer = () =>

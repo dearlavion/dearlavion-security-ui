@@ -38,8 +38,10 @@ export interface ManagedUser {
 export interface CustomerSummary {
   customer: string;
   description: string | null;
-  /** Session length in hours. */
-  session: number;
+  /** Minutes a session (and a login token) lasts. */
+  sessionTokenTimeout: number;
+  /** Minutes an email verification link works. */
+  verificationTokenTimeout: number;
   /** Whether it is listed in the auth service's CUSTOMERS setting. */
   configured: boolean;
   /** Whether people can authenticate against this customer. */
