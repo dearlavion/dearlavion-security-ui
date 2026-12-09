@@ -27,7 +27,7 @@ export function Permissions() {
   const [editing, setEditing] = useState<PermissionItem | null>(null);
   const q = useDebounced(search);
 
-  const { data, isPending, isFetching, error } = usePermissions({ customer: '', project, q, page, size });
+  const { data, isPending, isFetching, error } = usePermissions({ customer: '', only: project, q, page, size });
   useEffect(() => {
     if (data) setPage((p) => clampPage(p, size, data.total));
   }, [data, size]);
@@ -67,7 +67,7 @@ export function Permissions() {
                 {data.items.map((p) => (
                   <tr key={p.id}>
                     <td className="stack-title"><strong>{p.id}</strong></td>
-                    <td data-label="Customers">{p.projects.join(', ') || '—'}</td>
+                    <td data-label="Customers">{p.customers.join(', ') || '—'}</td>
                     <td data-label="Description" className="muted">{p.description ?? '—'}</td>
                     <td><button type="button" className="btn btn-soft btn-sm" onClick={() => setEditing(p)}>Edit</button></td>
                   </tr>

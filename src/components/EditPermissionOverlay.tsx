@@ -7,7 +7,7 @@ import { PermissionFields } from './PermissionFields';
 
 /** Edit or delete a permission. A built-in one opens read-only. */
 export function EditPermissionOverlay({ permission, onClose }: { permission: PermissionItem; onClose: () => void }) {
-  const [values, setValues] = useState({ name: permission.id, projects: permission.projects, description: permission.description ?? '' });
+  const [values, setValues] = useState({ name: permission.id, customers: permission.customers, description: permission.description ?? '' });
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const update = useUpdatePermission();

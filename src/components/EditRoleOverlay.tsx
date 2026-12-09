@@ -1,54 +1,53 @@
-import { useState } from 'react';
-import { usePermissions, useUpdateRole } from '../lib/queries';
-import type { ScopedRole } from '../lib/types';
+import { useState, type FormEvent } from 'react';
+import { useDeleteRole, useUpdateRole } from '../lib/queries';
+import type { RoleItem } from '../lib/types';
+import { ConfirmOverlay } from './ConfirmOverlay';
 import { Overlay } from './Overlay';
-import { PermissionChecklist } from './PermissionChecklist';
+import { RoleFields } from './RoleFields';
 
-/** Edit a role. Everybody who holds it (every project, for a default role) gets the change straight away. */
-export function EditRoleOverlay({ item, onClose }: { item: ScopedRole; onClose: () => void }) {
-  const { role } = item;
-  const scope = item.customer ?? '';
-  const [name, setName] = useState(role.name);
-  const [description, setDescription] = useState(role.description ?? '');
-  const [keys, setKeys] = useState(role.permissionKeys);
+/** Edit or delete a role; everybody who holds it gets the change straight away. A built-in one opens read-only. */
+export function EditRoleOverlay({ role, onClose }: { role: RoleItem; onClose: () => void }) {
+  const [values, setValues] = useState({ name: role.id, description: role.description ?? '', customers: role.customers, permissions: role.permissions });
+  const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const update = useUpdateRole();
-  // A default role may only link permissions open to all projects; a project's role also those listing that project.
-  const { data } = usePermissions({ customer: item.customer ?? '*', q: '', page: 1, size: 100 });
-  const options = data?.items ?? [];
+  const remove = useDeleteRole();
 
-  const save = () => {
+  const save = (e: FormEvent) => {
+    e.preventDefault();
     setError(null);
-    update.mutate({ scope, id: role.id, name, description, permissionKeys: keys }, {
-      onSuccess: onClose,
-      onError: (err) => setError(err.message),
-    });
+    update.mutate({ id: role.id, ...values }, { onSuccess: onClose, onError: (err) => setError(err.message) });
   };
 
+  if (confirming) {
+    return (
+      <ConfirmOverlay
+        title="Delete role?"
+        message={`“${role.id}” is removed. This is refused while a user holds it.`}
+        confirmLabel="Delete"
+        busy={remove.isPending}
+        onClose={() => setConfirming(false)}
+        onConfirm={() => remove.mutate(role.id, { onSuccess: onClose, onError: () => setConfirming(false) })}
+      />
+    );
+  }
+
   return (
-    <Overlay eyebrow={item.customer ?? 'All customers'} title="Edit role" onClose={onClose} align="left">
-      {role.userCount > 0 && (
-        <p className="form-error" style={{ background: 'var(--tint-marigold)', color: '#a8741a' }}>
-          {role.userCount} {role.userCount === 1 ? 'user holds' : 'users hold'} this role{role.isDefault ? ' across customers' : ''}. Changes apply to them immediately.
-        </p>
-      )}
-      <div className="form-field">
-        <label htmlFor="edit-name">Name</label>
-        <input id="edit-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={60} readOnly={role.builtIn} />
-        {role.builtIn && <span className="hint">Built-in roles keep their name. What they grant is yours to change.</span>}
-      </div>
-      <div className="form-field">
-        <label htmlFor="edit-description">Description</label>
-        <input id="edit-description" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={200} />
-      </div>
-      <div className="form-field">
-        <label>Permissions</label>
-        {data ? <PermissionChecklist options={options} value={keys} onChange={setKeys} /> : <p className="muted">Loading…</p>}
-      </div>
-      {error && <p className="form-error">{error}</p>}
-      <button type="button" className="btn btn-primary btn-block" onClick={save} disabled={update.isPending}>
-        {update.isPending ? 'Saving…' : 'Save role'}
-      </button>
+    <Overlay title={role.builtIn ? 'Built-in role' : 'Edit role'} onClose={onClose} align="left">
+      <form onSubmit={save}>
+        <RoleFields value={values} onChange={setValues} readOnly={role.builtIn} />
+        {error && <p className="form-error">{error}</p>}
+        {role.builtIn ? (
+          <p className="muted">Built-in roles can't be changed or deleted.</p>
+        ) : (
+          <div className="row" style={{ gap: 10, flexWrap: 'nowrap' }}>
+            <button type="submit" className="btn btn-primary" style={{ flex: 1 }} disabled={update.isPending || !values.name.trim()}>
+              {update.isPending ? 'Saving…' : 'Save'}
+            </button>
+            <button type="button" className="btn btn-danger" onClick={() => setConfirming(true)}>Delete</button>
+          </div>
+        )}
+      </form>
     </Overlay>
   );
 }

@@ -3,12 +3,8 @@ import { api } from './api';
 import { toast } from '../components/toastStore';
 import type {
   ApprovalStatus, AuditEntry, ManagedUser, PendingAdmin, PermissionItem, CustomerSummary, ProjectUserPage, RoleItem,
-  PermissionPage, ScopedRolePage, UserPage,
+  PermissionPage, RolePage, UserPage,
 } from './types';
-
-/** The scope of a role: `''` is the defaults every project shares, otherwise a project. */
-export type Scope = string;
-const rolesPath = (scope: Scope) => (scope ? `/projects/${encodeURIComponent(scope)}/roles` : '/defaults/roles');
 
 export const useProjects = () => useQuery({ queryKey: ['projects'], queryFn: () => api<CustomerSummary[]>('/customers') });
 
@@ -59,9 +55,10 @@ export function useUsers(f: AllUsersFilter) {
   });
 }
 
-/** What a list shows. `customer`: `''` everything, `'*'` only what applies to all projects, a project = that plus its own. */
+/** What a list shows. `customer`: what it can use (its own and the ALL ones). `only`: just those that name that customer. */
 export interface CatalogFilter {
   customer: string;
+  only?: string;
   q: string;
   /** 1-based, like the Pagination component. */
   page: number;
@@ -71,6 +68,7 @@ export interface CatalogFilter {
 function catalogParams(f: CatalogFilter) {
   const params = new URLSearchParams({ page: String(f.page - 1), size: String(f.size) });
   if (f.customer) params.set('customer', f.customer);
+  if (f.only) params.set('only', f.only);
   if (f.q.trim()) params.set('q', f.q.trim());
   return params;
 }
@@ -78,19 +76,14 @@ function catalogParams(f: CatalogFilter) {
 export const useRoles = (f: CatalogFilter) =>
   useQuery({
     queryKey: ['roles', f],
-    queryFn: () => api<ScopedRolePage>(`/roles?${catalogParams(f)}`),
+    queryFn: () => api<RolePage>(`/roles?${catalogParams(f)}`),
     placeholderData: keepPreviousData,
   });
 
-/** `project`: only permissions that name it, without the ones open to all projects. */
-export const usePermissions = (f: CatalogFilter & { project?: string }) =>
+export const usePermissions = (f: CatalogFilter) =>
   useQuery({
     queryKey: ['permissions', f],
-    queryFn: () => {
-      const params = catalogParams(f);
-      if (f.project) params.set('project', f.project);
-      return api<PermissionPage>(`/permissions?${params}`);
-    },
+    queryFn: () => api<PermissionPage>(`/permissions?${catalogParams(f)}`),
     placeholderData: keepPreviousData,
   });
 
@@ -182,34 +175,29 @@ export const useSetProjectEnabled = () =>
     'Saved',
   );
 
-/** A role is a name, a description and the permissions it links; its account type follows from them on the server. */
+/** `name` is saved as the id; the account type follows from the permissions on the server. */
 export interface RoleInput {
   name: string;
   description: string;
-  permissionKeys: string[];
+  customers: string[];
+  permissions: string[];
 }
 
 export const useCreateRole = () =>
-  useMutate<RoleInput & { scope: Scope }, RoleItem>(
-    ({ scope, ...body }) => api<RoleItem>(rolesPath(scope), { method: 'POST', json: body }),
-    'Role created',
-  );
+  useMutate<RoleInput, RoleItem>((body) => api<RoleItem>('/roles', { method: 'POST', json: body }), 'Role created');
 
 export const useUpdateRole = () =>
-  useMutate<Partial<RoleInput> & { scope: Scope; id: string }, RoleItem>(
-    ({ scope, id, ...body }) => api<RoleItem>(`${rolesPath(scope)}/${encodeURIComponent(id)}`, { method: 'PATCH', json: body }),
-    'Role updated',
+  useMutate<RoleInput & { id: string }, RoleItem>(
+    ({ id, ...body }) => api<RoleItem>(`/roles/${encodeURIComponent(id)}`, { method: 'PATCH', json: body }),
+    'Role saved',
   );
 
 export const useDeleteRole = () =>
-  useMutate<{ scope: Scope; id: string }>(
-    (v) => api(`${rolesPath(v.scope)}/${encodeURIComponent(v.id)}`, { method: 'DELETE' }),
-    'Role deleted',
-  );
+  useMutate<string>((id) => api(`/roles/${encodeURIComponent(id)}`, { method: 'DELETE' }), 'Role deleted');
 
 export interface PermissionInput {
   name: string;
-  projects: string[];
+  customers: string[];
   description: string;
 }
 

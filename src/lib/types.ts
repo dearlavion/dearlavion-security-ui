@@ -73,12 +73,12 @@ export interface UserPage {
   size: number;
 }
 
-/** A permission. Its id is its name; `projects` is `['ALL']` or the projects whose roles may link it. */
+/** A permission. Its id is its name; `customers` is `['ALL']` or the customers whose roles may link it. */
 export interface PermissionItem {
   id: string;
   description: string | null;
   builtIn: boolean;
-  projects: string[];
+  customers: string[];
   createdBy: string;
   createdAt: string;
 }
@@ -90,31 +90,22 @@ export interface PermissionPage {
   size: number;
 }
 
-/** "Admin", "Simple User", "Guest"...: links permissions, and is held by users. */
+/** A role. Its id is its name; `customers` is `['ALL']` or the customers that can assign it. */
 export interface RoleItem {
   id: string;
-  name: string;
   description: string | null;
-  accountType: AccountType;
-  permissionKeys: string[];
-  /** A default role is shared by every project. */
-  isDefault: boolean;
-  /** Admin and User ship with the service: they can't be deleted, renamed or change account type. */
   builtIn: boolean;
-  /** Users holding it (every project, for a default role). */
-  userCount: number;
+  customers: string[];
+  /** Permission names, or `['ALL']` on the built-in ADMIN. */
+  permissions: string[];
+  /** Derived by the server from the permissions. */
+  accountType: AccountType;
   createdBy: string;
   createdAt: string;
 }
 
-export interface ScopedRole {
-  /** Null for a default role. */
-  customer: string | null;
-  role: RoleItem;
-}
-
-export interface ScopedRolePage {
-  items: ScopedRole[];
+export interface RolePage {
+  items: RoleItem[];
   total: number;
   page: number;
   size: number;

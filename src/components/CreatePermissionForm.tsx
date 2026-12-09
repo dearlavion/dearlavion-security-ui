@@ -2,7 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { useCreatePermission } from '../lib/queries';
 import { PermissionFields, type PermissionValues } from './PermissionFields';
 
-const EMPTY: PermissionValues = { name: '', projects: [], description: '' };
+const EMPTY: PermissionValues = { name: '', customers: [], description: '' };
 
 /** The create-permission form, used on its own page and in the dialog on the Permissions list. */
 export function CreatePermissionForm({ onCreated }: { onCreated?: (name: string) => void }) {
