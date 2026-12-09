@@ -33,7 +33,7 @@ export function EditRoleOverlay({ role, onClose }: { role: RoleItem; onClose: ()
   }
 
   return (
-    <Overlay title={role.builtIn ? 'Built-in role' : 'Edit role'} onClose={onClose} align="left">
+    <Overlay eyebrow="Roles" title={role.builtIn ? 'Built-in role' : 'Edit role'} onClose={onClose}>
       <form onSubmit={save}>
         <RoleFields value={values} onChange={setValues} readOnly={role.builtIn} />
         {error && <p className="form-error">{error}</p>}

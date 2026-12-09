@@ -33,7 +33,7 @@ export function EditPermissionOverlay({ permission, onClose }: { permission: Per
   }
 
   return (
-    <Overlay title={permission.builtIn ? 'Built-in permission' : 'Edit permission'} onClose={onClose} align="left">
+    <Overlay eyebrow="Permissions" title={permission.builtIn ? 'Built-in permission' : 'Edit permission'} onClose={onClose}>
       <form onSubmit={save}>
         <PermissionFields value={values} onChange={setValues} readOnly={permission.builtIn} />
         {error && <p className="form-error">{error}</p>}

@@ -35,7 +35,7 @@
   flex-direction: column;
   margin-top: 6px;
   padding: 6px 16px;
-  max-height: 220px;
+  max-height: min(220px, 30vh);
   overflow-y: auto;
   border: 1.5px solid var(--color-line);
   border-radius: 14px;

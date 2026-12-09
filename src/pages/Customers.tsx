@@ -117,7 +117,7 @@ export function Customers() {
       )}
 
       {adding && (
-        <Overlay eyebrow="Customers" title="Add customer" onClose={() => setAdding(false)} align="left">
+        <Overlay eyebrow="Customers" title="Add customer" onClose={() => setAdding(false)}>
           <CreateCustomerForm onCreated={() => setAdding(false)} />
         </Overlay>
       )}

@@ -5,8 +5,8 @@ import { MultiDropdown } from './MultiDropdown';
 import { Overlay } from './Overlay';
 import { RoleSelect } from './RoleSelect';
 
-/** Looks fixed, not editable: no focus ring, a pointer that says so. */
-const READ_ONLY = { cursor: 'default', opacity: 0.7, outline: 'none', borderColor: 'transparent' } as const;
+/** Looks fixed, not editable: dimmed, no focus ring (the pointer comes from the global read-only rule). */
+const READ_ONLY = { opacity: 0.7, outline: 'none', borderColor: 'transparent' } as const;
 
 const same = (a: string[], b: string[]) => a.length === b.length && a.every((x) => b.includes(x));
 
@@ -62,7 +62,7 @@ export function EditUserFields({ customer, user, onSaved }: { customer: string; 
 /** The same fields in a dialog, for the users table. */
 export function EditUserOverlay({ customer, user, onClose }: { customer: string; user: ManagedUser; onClose: () => void }) {
   return (
-    <Overlay eyebrow={customer} title="Edit user" onClose={onClose} align="left" compact>
+    <Overlay eyebrow={customer} title="Edit user" onClose={onClose}>
       <EditUserFields customer={customer} user={user} onSaved={onClose} />
     </Overlay>
   );

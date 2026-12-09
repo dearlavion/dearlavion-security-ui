@@ -20,7 +20,7 @@ export function EditCustomerOverlay({ customer, onClose }: { customer: CustomerS
   };
 
   return (
-    <Overlay eyebrow={customer.customer} title="Edit customer" onClose={onClose} align="left">
+    <Overlay eyebrow={customer.customer} title="Edit customer" onClose={onClose}>
       <form onSubmit={save}>
         <CustomerFields value={values} onChange={setValues} />
         {error && <p className="form-error">{error}</p>}

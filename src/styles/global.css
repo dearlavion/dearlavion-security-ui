@@ -466,3 +466,11 @@ select.input {
   white-space: nowrap;
   border: 0;
 }
+
+/* A field you can't edit says so under the pointer. */
+input[readonly],
+textarea[readonly],
+select:disabled,
+input:disabled {
+  cursor: not-allowed;
+}

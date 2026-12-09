@@ -84,7 +84,7 @@ export function Permissions() {
       )}
 
       {creating && (
-        <Overlay eyebrow="Permissions" title="Create permission" onClose={() => setCreating(false)} align="left">
+        <Overlay eyebrow="Permissions" title="Create permission" onClose={() => setCreating(false)}>
           <CreatePermissionForm onCreated={() => setCreating(false)} />
         </Overlay>
       )}

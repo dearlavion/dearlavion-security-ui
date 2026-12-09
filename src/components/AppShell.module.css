@@ -1,5 +1,7 @@
 /* The studio wears the homepage's look: white, soft colour blobs, a light top bar. */
 .shell {
+  /* Popups start below the sticky top bar instead of sliding under it. */
+  --overlay-top: 88px;
   position: relative;
   min-height: 100vh;
   background: var(--color-bg);
