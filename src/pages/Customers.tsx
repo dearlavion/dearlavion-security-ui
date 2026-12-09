@@ -70,7 +70,7 @@ export function Customers() {
                   <th>Users</th>
                   <th>Authentication</th>
                   <th>Session token</th>
-                  <th>Verification token</th>
+                  <th>Password reset token</th>
                   <th>Configured</th>
                   <th />
                 </tr>
@@ -100,7 +100,7 @@ export function Customers() {
                       </div>
                     </td>
                     <td data-label="Session token">{p.sessionTokenTimeout} min</td>
-                    <td data-label="Verification token">{p.verificationTokenTimeout} min</td>
+                    <td data-label="Password reset token">{p.verificationTokenTimeout} min</td>
                     <td data-label="Configured">
                       <span className={`badge ${p.configured ? 'badge-green' : 'badge-red'}`}
                         title={p.configured ? 'Listed in CUSTOMERS' : 'Not listed in CUSTOMERS'}>{p.configured ? 'Yes' : 'No'}</span>

@@ -130,6 +130,13 @@ export const useSetActive = () =>
   );
 
 /** Replaces the permissions set on the user themselves; the role's come on top. */
+/** Emails a new invitation to a user who hasn't chosen a password yet. */
+export const useResendInvite = () =>
+  useMutate<{ customer: string; username: string }>(
+    (v) => api<ManagedUser>(`/projects/${encodeURIComponent(v.customer)}/users/${encodeURIComponent(v.username)}/invite`, { method: 'POST' }),
+    'Invitation sent',
+  );
+
 export const useSetPermissions = () =>
   useMutate<{ customer: string; username: string; permissions: string[] }>(
     (v) => api<ManagedUser>(`/projects/${encodeURIComponent(v.customer)}/users/${encodeURIComponent(v.username)}/permissions`, {
@@ -143,7 +150,6 @@ export interface NewUser {
   customer: string;
   username: string;
   email: string;
-  password: string;
   firstname: string;
   roleId: string;
 }

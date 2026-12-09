@@ -87,7 +87,7 @@ export function Users() {
                       <td data-label="Role"><RoleBadge user={u} /></td>
                       <td data-label="Permissions"><PermissionChips keys={u.permissions} /></td>
                       <td data-label="Account">
-                        {u.active ? <span className="badge badge-green">Active</span> : <span className="badge">Deactivated</span>}
+                        {u.pending ? <span className="badge badge-marigold">Invited</span> : u.active ? <span className="badge badge-green">Active</span> : <span className="badge">Deactivated</span>}
                       </td>
                       <td><UserActions customer={project} user={u} onEdit={() => navigate(`/users/${encodeURIComponent(project)}/${encodeURIComponent(u.username)}`)} /></td>
                     </tr>

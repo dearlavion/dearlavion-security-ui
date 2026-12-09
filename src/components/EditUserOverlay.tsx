@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { usePermissions, useAssignRole, useRoles, useSetActive, useSetPermissions } from '../lib/queries';
+import { usePermissions, useAssignRole, useResendInvite, useRoles, useSetActive, useSetPermissions } from '../lib/queries';
 import type { ManagedUser } from '../lib/types';
 import { MultiDropdown } from './MultiDropdown';
 import { Overlay } from './Overlay';
@@ -22,6 +22,7 @@ export function EditUserFields({ customer, user, onSaved }: { customer: string; 
   const assign = useAssignRole();
   const setOwn = useSetPermissions();
   const setUserActive = useSetActive();
+  const resend = useResendInvite();
   const busy = assign.isPending || setOwn.isPending || setUserActive.isPending;
   const roleChanged = roleId !== user.role;
   const changed = roleChanged || active !== user.active || !same(permissions, current);
@@ -63,6 +64,12 @@ export function EditUserFields({ customer, user, onSaved }: { customer: string; 
         <input type="checkbox" style={{ width: 18, height: 18, flex: 'none', margin: 0 }} checked={active} onChange={(e) => setActive(e.target.checked)} />
         <strong>Active</strong>
       </label>
+      {user.pending && (
+        <button type="button" className="btn btn-soft btn-block" style={{ marginBottom: 10 }} disabled={resend.isPending}
+          onClick={() => resend.mutate({ customer, username: user.username })}>
+          {resend.isPending ? 'Sending…' : 'Resend invitation'}
+        </button>
+      )}
       <button type="button" className="btn btn-primary btn-block" onClick={save} disabled={busy || !roleId || permissions.length === 0 || !changed}>
         {busy ? 'Saving…' : 'Save'}
       </button>

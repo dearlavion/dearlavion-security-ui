@@ -30,6 +30,8 @@ export interface ManagedUser {
   role: string;
   /** Everything they may do: the role's permissions plus their own (permission keys). */
   permissions: string[];
+  /** Invited and waiting for them to choose a password from the emailed link. */
+  pending: boolean;
   /** The ones the user was narrowed to; null means all of their role's. */
   ownPermissions: string[] | null;
 }
@@ -39,7 +41,7 @@ export interface CustomerSummary {
   description: string | null;
   /** Minutes a session (and a login token) lasts. */
   sessionTokenTimeout: number;
-  /** Minutes an email verification link works. */
+  /** Minutes a password-reset link works. */
   verificationTokenTimeout: number;
   /** The role new sign-ups get. */
   defaultUserRole: string;

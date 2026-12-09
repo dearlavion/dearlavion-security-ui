@@ -15,7 +15,7 @@ export function CustomerFields({ value, onChange }: { value: CustomerInput; onCh
           onChange={(e) => onChange({ ...value, sessionTokenTimeout: Number(e.target.value) })} />
       </div>
       <div className="form-field">
-        <label htmlFor="customer-verification">Verification token timeout (minutes) *</label>
+        <label htmlFor="customer-verification">Password reset token timeout (minutes) *</label>
         <input id="customer-verification" type="number" min={1} max={10080} step={1} required value={value.verificationTokenTimeout || ''}
           onChange={(e) => onChange({ ...value, verificationTokenTimeout: Number(e.target.value) })} />
       </div>
