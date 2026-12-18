@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { ConfirmOverlay } from '../components/ConfirmOverlay';
 import { CreateCustomerForm } from '../components/CreateCustomerForm';
-import { EditCustomerOverlay } from '../components/EditCustomerOverlay';
 import { EmptyState } from '../components/EmptyState';
 import { Overlay } from '../components/Overlay';
 import { clampPage, Pagination } from '../components/Pagination';
@@ -23,9 +22,6 @@ export function Customers() {
   const [disabling, setDisabling] = useState<CustomerSummary | null>(null);
   const setEnabled = useSetProjectEnabled();
   const [adding, setAdding] = useState(false);
-  // The open Edit popup is in the address: /customers/<customer>/edit.
-  const { customer: editingId = '' } = useParams();
-  const editing = data?.find((p) => p.customer === editingId);
 
   const matches = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -35,7 +31,8 @@ export function Customers() {
   useEffect(() => setPage((p) => clampPage(p, size, matches.length)), [matches.length, size]);
 
   const rows = matches.slice((page - 1) * size, page * size);
-  const open = (customer: string) => navigate(`/customers/${encodeURIComponent(customer)}`);
+  const editPath = (customer: string) => `/customers/${encodeURIComponent(customer)}/edit`;
+  const open = (customer: string) => navigate(editPath(customer));
 
   return (
     <>
@@ -43,7 +40,7 @@ export function Customers() {
         <div>
           <p className="eyebrow">Overview</p>
           <h1>Customers</h1>
-          <p className="page-sub">Every customer signs in through the same auth service. Pick one to see its admins and users.</p>
+          <p className="page-sub">Every customer signs in through the same auth service. Pick one to edit it.</p>
         </div>
         <button type="button" className="btn btn-primary" onClick={() => setAdding(true)}>Add customer</button>
       </div>
@@ -69,9 +66,6 @@ export function Customers() {
                   <th>Admins</th>
                   <th>Users</th>
                   <th>Authentication</th>
-                  <th>Session token</th>
-                  <th>Password reset token</th>
-                  <th>Configured</th>
                   <th />
                 </tr>
               </thead>
@@ -80,7 +74,7 @@ export function Customers() {
                   <tr key={p.customer} className="clickable" onClick={() => open(p.customer)}>
                     <td className="stack-title">
                       {/* The row is clickable for the mouse; the link is what keyboards and screen readers use. */}
-                      <Link to={`/customers/${encodeURIComponent(p.customer)}`} onClick={(e) => e.stopPropagation()}>
+                      <Link to={editPath(p.customer)} onClick={(e) => e.stopPropagation()}>
                         <strong>{p.customer}</strong>
                       </Link>
                     </td>
@@ -99,14 +93,8 @@ export function Customers() {
                         <span className={p.enabled ? 'muted' : 'badge badge-pink'}>{p.enabled ? 'Enabled' : 'Disabled'}</span>
                       </div>
                     </td>
-                    <td data-label="Session token">{p.sessionTokenTimeout} min</td>
-                    <td data-label="Password reset token">{p.verificationTokenTimeout} min</td>
-                    <td data-label="Configured">
-                      <span className={`badge ${p.configured ? 'badge-green' : 'badge-red'}`}
-                        title={p.configured ? 'Listed in CUSTOMERS' : 'Not listed in CUSTOMERS'}>{p.configured ? 'Yes' : 'No'}</span>
-                    </td>
                     <td onClick={(e) => e.stopPropagation()}>
-                      <button type="button" className="btn btn-soft btn-sm" onClick={() => navigate(`/customers/${encodeURIComponent(p.customer)}/edit`)}>Edit</button>
+                      <button type="button" className="btn btn-soft btn-sm" onClick={() => open(p.customer)}>Edit</button>
                     </td>
                   </tr>
                 ))}
@@ -123,8 +111,6 @@ export function Customers() {
           <CreateCustomerForm onCreated={() => setAdding(false)} />
         </Overlay>
       )}
-
-      {editing && <EditCustomerOverlay key={editing.customer} customer={editing} onClose={() => navigate('/customers')} />}
 
       {disabling && (
         <ConfirmOverlay

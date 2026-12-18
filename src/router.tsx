@@ -13,6 +13,7 @@ import { ForgotPassword } from './pages/ForgotPassword';
 import { Login } from './pages/Login';
 import { ResetPassword } from './pages/ResetPassword';
 import { CustomerDetail } from './pages/CustomerDetail';
+import { EditCustomer } from './pages/EditCustomer';
 import { CreatePermission } from './pages/CreatePermission';
 import { Permissions } from './pages/Permissions';
 import { Customers } from './pages/Customers';
@@ -55,7 +56,7 @@ export const router = createBrowserRouter([
         children: [
           { path: '/customers', element: <Customers /> },
           { path: '/customers/:customer', element: <CustomerDetail /> },
-          { path: '/customers/:customer/edit', element: <Customers /> },
+          { path: '/customers/:customer/edit', element: <EditCustomer /> },
           { path: '/administrators', element: <Administrators /> },
           { path: '/users', element: <Users /> },
           { path: '/users/new', element: <CreateUser /> },
